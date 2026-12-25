@@ -1,3 +1,4 @@
+import argparse
 import asyncio
 from pathlib import Path
 
@@ -37,7 +38,7 @@ async def ask(runner: Runner, session: Session, question: str) -> str:
     return answer
 
 
-async def main() -> None:
+async def main(show_events: bool = False) -> None:
     load_dotenv(Path(__file__).with_name(".env"))
 
     # Oturumu bir kez açıyoruz. Sonraki mesajlarda aynı oturumu kullanabiliriz.
@@ -53,6 +54,17 @@ async def main() -> None:
         answer = await ask(runner, session, QUESTION)
         print("Asistan:", answer)
 
+        if show_events:
+            # Demo verileri için. Gerçek müşteri bilgilerini günlüğe yazmayın.
+            saved = await sessions.get_session(
+                app_name=APP_NAME, user_id=session.user_id, session_id=session.id
+            )
+            if saved is None:
+                raise RuntimeError("Oturum bulunamadı.")
+            print(saved.model_dump_json(indent=2, exclude_none=True))
+
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--events", action="store_true", help="Demo oturumunu göster")
+    asyncio.run(main(show_events=parser.parse_args().events))

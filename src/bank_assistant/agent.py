@@ -16,4 +16,5 @@ root_agent = Agent(
         "Tutar tahmin etme. Kart numarası, şifre veya doğrulama kodu isteme."
     ),
     tools=[get_balance],
+    output_key="last_answer",
 )

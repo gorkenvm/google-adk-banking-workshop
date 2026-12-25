@@ -135,6 +135,65 @@ dialog hr{border:0;border-top:1px solid var(--line);margin:18px 0 11px}
 .jumps button:hover,.jumps button.current{background:#efedff}
 @media(max-width:1080px){#tour.withTool .node{flex-direction:column;gap:6px}}
 @media(max-width:650px){#tour.withTool .node strong{font-size:clamp(10px,2.65vw,14px)}#metrics{font-size:11px;width:20%}#tour.withTool .node{width:19%}.tools .btn{font-size:0;gap:0}.tools .btn .ic{width:18px}#counter{font-size:12px;margin-right:2px}.brand{font-size:13px}.turnhead h1{font-size:21px}#next{min-width:0}}
+#lesson{--m:clamp(14px,1.23vw,23px);--pad:clamp(18px,2vw,42px);font-size:var(--m)}
+#lesson .heading{display:flex;align-items:center;gap:14px;justify-content:space-between}
+#lesson .heading a{font-size:.88em;color:var(--purple);font-weight:600}
+#workspace{display:flex;flex:1;flex-direction:column;gap:var(--gap)}
+.twopane{display:grid;grid-template-columns:38% minmax(0,1fr);gap:var(--gap);flex:1}
+.picker{padding:clamp(12px,1.1vw,23px);display:flex;flex-direction:column;justify-content:space-evenly;gap:3px}
+.picker button,.evtab{display:flex;align-items:center;gap:13px;border-radius:12px;text-align:left;padding:.49em .9em;font-weight:650;width:100%}
+.picker button:hover,.evtab:hover{background:#f5f4ff}
+.picker button.selected,.evtab.selected{background:#eeeaff;color:#4830bd}
+.picker button::before{content:"";width:8px;height:8px;background:#bdc6dd;border-radius:50%;flex:none}
+.picker button.selected::before{background:var(--purple)}
+.picker small{margin-left:auto;color:#65708b;font-size:.75em;white-space:nowrap;font-weight:500}
+.picker code,.sample pre,.sample b,#eventJson,.evtab code{font-family:Consolas,monospace}
+.preview{display:grid;grid-template-rows:minmax(0,1.3fr) auto;gap:var(--gap)}
+.sample{background:#111c37;color:#f1f5ff;border-radius:20px;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.sample>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#c5d1ed;padding:.94em var(--pad);font-size:.85em;border-bottom:1px solid #ffffff23}
+.sample pre{margin:auto 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:1.07em;padding:var(--pad)}
+.sample b{color:#88efdc}.sample em{color:#ffc38e;font-style:normal}.description{padding:var(--pad)}
+.description h2{font-size:1.4em;letter-spacing:-.035em;line-height:1.2;margin-bottom:.45em}
+.description p{color:#47566e;font-size:1.04em;line-height:1.52;text-wrap:pretty}
+.focusnote{margin-top:1em;padding-top:.78em;border-top:1px solid var(--line);color:#5139bd;font-weight:600;font-size:.94em}
+#lesson .progress{gap:6px}
+.eventbar{display:grid;grid-template-columns:repeat(4,1fr);gap:.45em;padding:.55em}
+.evtab{font-size:.92em;gap:.65em;line-height:1.25;padding:.68em .75em}
+.evtab>span{border-radius:50%;width:2em;height:2em;background:#eff2fa;display:grid;place-items:center;font-size:.9em;flex:none}
+.evtab.selected>span{background:var(--purple);color:white}
+.evtab small{display:block;color:#65708b;font-weight:500;margin-top:.2em}
+.lab{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr)}
+#eventJson{font-size:clamp(13px,1.09vw,21px);line-height:1.4;padding:1em 1.38em}
+#raw{color:#8cebdc;font-weight:600}
+.lab .description{display:flex;flex-direction:column;padding:1.35em}
+.stats{margin-top:auto;padding-top:1em}
+.stats div{display:flex;justify-content:space-between;align-items:center;gap:.35em;border-top:1px solid #e3e7f1;padding:.44em 0;font-size:.89em}
+.stats b{color:#5139bd;text-align:right}.stats code{font-size:.96em}
+#dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92em;line-height:1.5;background:#f4f6fc;padding:16px;border-radius:12px}
+@media(min-width:950px) and (max-height:810px){
+ #lesson{--pad:20px;--m:clamp(15px,1.21vw,18px)}
+ #lesson .heading{padding:15px 0}.picker button{padding:.36em .7em}
+ .lab .description{padding:1.05em}#eventJson{line-height:1.27;font-size:14px}.stats{padding-top:.5em}
+}
+@media(max-width:950px){
+ #lesson .heading a{font-size:12px}.picker small{display:none}.twopane{grid-template-columns:31% minmax(0,1fr)}
+ .lab{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.evtab{padding:.55em .3em;font-size:.92em;gap:6px}
+ .picker button{padding:.58em .35em;gap:8px}#eventJson{font-size:12px;padding:12px}.stats div{flex-wrap:wrap}
+}
+@media(max-width:720px){
+ .twopane{grid-template-columns:minmax(0,1fr)}.picker{display:grid;grid-template-columns:1fr 1fr;font-size:13px;padding:7px}
+ .picker button{min-width:0;overflow-wrap:anywhere}.eventbar{grid-template-columns:repeat(2,1fr)}
+ #lesson .heading h1{font-size:23px}#lesson .heading a{font-size:11px}#lesson footer .progress{display:none}
+ #lesson footer .btn{padding:0 8px}.preview{grid-template-rows:auto auto}.evtab{font-size:12px}
+ .sample pre{font-size:14px}.sample,.sheet{border-radius:14px}
+}
+@media(max-height:810px){#dialog .jumps button{padding:5px 10px}#dialog h3{margin-top:10px}#dialog hr{margin:10px 0}}
+
+@media(min-width:950px) and (min-height:811px){
+ #eventJson{font-size:min(1.06vw,1.78vh);line-height:1.28;padding:.78em 1.36em}
+ .sample pre{line-height:1.45;font-size:min(1.25vw,2.15vh);padding:1.3em}
+}
+@media(max-width:720px){#eventJson{max-height:35vh;overflow:auto}}
 </style>
 </head>
 <body>
@@ -161,6 +220,11 @@ dialog hr{border:0;border-top:1px solid var(--line);margin:18px 0 11px}
 <div aria-live="polite" aria-atomic="true"><h2 id="stepTitle"></h2><p id="stepBody"></p></div></div>
 <footer><button class="btn" id="home"><i data-i="grid"></i>Araçlar</button>
 <div class="controls"><button class="iconbtn" id="play" title="Oynat" aria-label="Oynat"><i data-i="play"></i></button><button class="btn secondary" id="previous"><i data-i="left"></i>Geri</button><button class="btn primary" id="next"></button></div></footer>
+</section>
+<section class="slide" id="lesson" hidden>
+<div class="heading"><h1 id="lessonTitle"></h1><a id="reference" target="_blank" rel="noopener noreferrer">Resmî belge ↗</a></div>
+<div id="workspace"></div>
+<footer><button class="btn" id="lessonHome"><i data-i="grid"></i>Araçlar</button><div class="controls"><span class="progress" id="fieldCount"></span><button class="btn secondary" id="backField"><i data-i="left"></i>Geri</button><button id="more" class="btn primary"></button></div></footer>
 </section>
 </main>
 <dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialoghead"><h2 id="dialogTitle"></h2><button id="close" aria-label="Kapat" class="iconbtn"><i data-i="close"></i></button></div><div id="detail"></div></dialog>
@@ -297,7 +361,7 @@ const toolSteps=[
     ['agent','session',['event','save'],'Son yanıt kaydedilir','Runner son yanıtı kaydeder. Tek bir sorunun ardından oturumda dört Event var.'],
     ['runner','final',['output','show'],'Aynı soru, bu kez bir veri kaynağı var','<b>“Demo hesap bakiyen 1.250,75 TL.”</b> Bu turda iki model çağrısı ve bir araç çağrısı yapıldı.']
 ];
-const titles=['Agent geliştirme araçları','Agent nasıl çalışır?','Agent bakiyeyi nasıl öğrenir?'];
+const titles=['Agent geliştirme araçları','Agent nasıl çalışır?','Agent bakiyeyi nasıl öğrenir?','Agent nasıl yapılandırılır?','Runner neyi yönetir?','Session neyi saklar?','Event laboratuvarı'];
 let steps=simpleSteps,screenNo=1,step=0,timer=0;
 for(const [id,[name,x,y,c,info,source]] of Object.entries(nodes)){
     const el=document.createElement('button');
@@ -396,6 +460,8 @@ function go(n,end=false){
     $('tour').hidden=screenNo!==2&&!useTool;
     $('tour').classList.toggle('withTool',useTool);
     $('metrics').hidden=$('tool').hidden=!useTool;
+    $('lesson').hidden=screenNo<4;
+    if(screenNo>=4)showLesson(end);
     if(!$('tour').hidden){
         document.querySelector('#tour h1').textContent=titles[screenNo-1];
         for(const [id,entry] of Object.entries(nodes)){
@@ -407,6 +473,7 @@ function go(n,end=false){
     window.scrollTo(0,0);
 }
 function advance(dir){
+    if(screenNo>=4){moveField(dir);return}
     if(!$('tour').hidden&&step+dir>=0&&step+dir<steps.length)jump(step+dir);
     else if(screenNo===titles.length&&dir===1)jump(0);
     else go(screenNo+dir,dir<0);
@@ -416,7 +483,7 @@ function popup(title,content){
 }
 $('index').onclick=$('counter').onclick=()=>{
     popup('Atölye dizini','<div class="jumps">'+titles.map((t,i)=>'<button class="'+(screenNo===i+1?'current':'')+'" data-page="'+(i+1)+'"><span>0'+(i+1)+'</span>'+t+'</button>').join('')+'</div>'+
-    '<hr><p>← → &nbsp; İlerle &nbsp; · &nbsp; R &nbsp; Başa sar &nbsp; · &nbsp; F &nbsp; Tam ekran</p>'+
+    '<hr><p>← → &nbsp; İlerle &nbsp; · &nbsp; PgUp / PgDn &nbsp; Sayfa &nbsp; · &nbsp; R &nbsp; Başa sar &nbsp; · &nbsp; F &nbsp; Tam ekran</p>'+
     '<h3>Sonraki konular</h3><p>Callback, Plugin, fallback, Memory, Multi-Agent, escalation ve insan onayı (HITL). Ardından tracing, evaluation ve Cloud Run.</p>'+
     '<h3>Resmî Google ADK kaynakları</h3>'+links(['runtime','session','model','event','tool','all']));
     document.querySelectorAll('[data-page]').forEach(el=>el.onclick=()=>{$('dialog').close();go(+el.dataset.page)});
@@ -438,13 +505,298 @@ document.addEventListener('keydown',e=>{
     const key=e.key.toLowerCase(),inTour=!$('tour').hidden;
     if(key==='arrowright'){advance(1)}
     else if(key==='arrowleft'){advance(-1)}
+    else if(key==='r'&&screenNo>=4)selectField(0);
     else if(key==='r'&&inTour)jump(0);
+    else if(key==='pagedown')go(Math.min(titles.length,screenNo+1));
+    else if(key==='pageup')go(Math.max(1,screenNo-1));
     else if(key==='f')$('full').click();
     else if(key==='home')go(1);
     else return;
     e.preventDefault();
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)playback(false)});
+const topics = [
+  [
+    [
+      "name",
+      "Kimlik",
+      "name=\"bank_assistant\"",
+      "Bu olayı kim üretti?",
+      "Agent’ın adı olaylarda author olarak görünür. Araç çağrısını ve sonucunu da bu örnekte bank_assistant yazar.",
+      "Araç sonucunda author ile role farklı olabilir."
+    ],
+    [
+      "model",
+      "Dil modeli",
+      "model=\"gemini-3.5-flash-lite\"",
+      "Bir agent kaç kez model çağırır?",
+      "İlk çağrıda model get_balance için bir istek üretir. İkincisinde araç sonucundan bir cümle oluşturur.",
+      "Tek agent, tek tur, iki model çağrısı."
+    ],
+    [
+      "description",
+      "Yetenek",
+      "description=\"Kullanıcının demo hesap bakiyesini sorgular.\"",
+      "Bu agent hangi işi yapar?",
+      "Kısa bir yetenek tanımıdır. Çoklu agent düzeninde koordinatör, hangi agent’a yönlendirme yapacağını seçerken bu açıklamadan yararlanabilir.",
+      "Bir başka agent bu açıklamadan ne anlayacak?"
+    ],
+    [
+      "instruction",
+      "Davranış",
+      "instruction=(\n    \"Kullanıcı kendi bakiyesini sorduğunda \"\n    \"get_balance aracını çağır. \"\n    \"Tutar tahmin etme.\"\n)",
+      "Hangi durumda araç çağrılacak?",
+      "Talimat, modelin nasıl davranacağını tarif eder. “Merhaba” ile “Bakiyem ne kadar?” soruları farklı davranışlar gerektirir.",
+      "Erişim yetkisini ayrıca uygulama ve servis denetler."
+    ],
+    [
+      "tools",
+      "Fonksiyonlar",
+      "tools=[get_balance]",
+      "Model Python kodunu nasıl kullanır?",
+      "Model, aracın tanımına bakarak çağrı ister. ADK fonksiyonu çalıştırır ve ToolContext sağlar. Kullanıcı kimliği oturumdan gelir.",
+      "Modelin gönderdiği araç argümanları bu örnekte boş."
+    ],
+    [
+      "output_key",
+      "State",
+      "output_key=\"last_answer\"",
+      "Son yanıt nerede saklanır?",
+      "ADK, son yanıtı last_answer anahtarıyla session.state içine yazar. Aynı anahtara bir sonraki yazma önceki değeri günceller.",
+      "Olay geçmişi ise önceki yanıtları da tutar."
+    ],
+    [
+      "output_schema",
+      "Ek örnek",
+      "output_schema=BalanceAnswer",
+      "Yanıtın biçimini nasıl belirleriz?",
+      "Pydantic modeli ile tutar ve para birimi gibi alanların beklenen tiplerini tanımlarız. output_key de ayarlanmışsa başarıyla ayrıştırılan sonuç state’e yazılır.",
+      "Şema biçimi denetler. Tutarın kaynağı hesap servisidir."
+    ],
+    [
+      "input_schema",
+      "Ek örnek",
+      "input_schema=BalanceQuery",
+      "İstek hangi biçimde gelmeli?",
+      "Agent’ın kabul ettiği yapılandırılmış girdiyi tanımlar. Bu atölyede doğrudan doğal dilde bir kullanıcı sorusu gönderiyoruz.",
+      "Agent girdisi ile aracın fonksiyon parametreleri ayrı sözleşmelerdir."
+    ],
+    [
+      "sub_agents",
+      "Ek örnek",
+      "sub_agents=[card_agent, account_agent]",
+      "Görevi kim devralabilir?",
+      "Koordinatöre bağlı uzman agent’ları tanımlar. Kart sorularını ve hesap sorularını ayrı uzmanlara yönlendirmek için kullanılabilir.",
+      "Bakiye örneğinde tek agent yeterli."
+    ],
+    [
+      "callbacks",
+      "Ek örnek",
+      "before_tool_callback=check_access",
+      "Araç çalışmadan önce neyi kontrol ederiz?",
+      "Bu callback ile araç çağrısından önce bir kontrol uygulayabiliriz. Plugin, benzer kontrolleri uygulama genelinde paylaşmaya yarar.",
+      "Servis tarafındaki yetki kontrolü her durumda korunur."
+    ]
+  ],
+  [
+    [
+      "app_name",
+      "Uygulama",
+      "app_name=\"bank_assistant\"",
+      "Oturum hangi uygulamaya ait?",
+      "Runner ve oturum servisi aynı uygulama adını kullanır. Oturumu ararken kullanıcı kimliği ve oturum kimliği de gerekir.",
+      "Agent adının örnekte aynı olması, iki alanın görevlerini eşitlemez."
+    ],
+    [
+      "agent",
+      "Başlangıç",
+      "agent=root_agent",
+      "İstek ilk kime gider?",
+      "Bu projede Runner, bank_assistant adlı kök agent’ı çalıştırır. Agent, model ve araçlarla etkileşimi yürütür.",
+      "Runner olay akışını ve servislerle iletişimi yönetir."
+    ],
+    [
+      "session_service",
+      "Depolama",
+      "session_service=sessions",
+      "Oturumu kim bulur ve günceller?",
+      "Runner, SessionService ile oturumu yükler ve olayları kaydeder. Burada InMemorySessionService kullanıyoruz.",
+      "Aynı servis nesnesini oturumu oluştururken ve Runner’a verirken kullanıyoruz."
+    ],
+    [
+      "run_async()",
+      "Çalıştırma",
+      "async for event in runner.run_async(\n    user_id=session.user_id,\n    session_id=session.id,\n    new_message=message,\n):\n    ...",
+      "Yanıt neden bir döngüden geliyor?",
+      "Tek mesaj için birden fazla olay üretilebilir. Bu örnekte çağrı, araç sonucu ve son yanıt uygulamaya sırayla gelir.",
+      "Varsayılan ayarda kullanıcı mesajı geçmişe yazılır, bu döngüye verilmez."
+    ],
+    [
+      "new_message",
+      "Mesaj",
+      "message = types.Content(\n    role=\"user\",\n    parts=[types.Part(text=question)],\n)",
+      "Soru ADK’ya nasıl girer?",
+      "İstek, bir Content nesnesi içinde gelir. Buradaki tek Part kullanıcının metnini taşır. Başka olaylarda Part, araç çağrısı veya sonucu taşıyabilir.",
+      "Her Part içinde text bulunacağını varsaymayın."
+    ],
+    [
+      "invocation_id",
+      "Tek tur",
+      "{event.invocation_id for event in saved.events}",
+      "Dört olay kaç isteğe ait?",
+      "Bu örnekte her olayın id değeri farklıdır. Dördü de aynı invocation_id değerini taşır. Böylece bir turun olaylarını gruplarız.",
+      "Aynı oturumda yeni soru, yeni bir invocation başlatır."
+    ],
+    [
+      "Event",
+      "Dönüş",
+      "if event.is_final_response() and event.content:\n    ...",
+      "Ekrana hangi metni yazacağız?",
+      "Bu tek agent örneğinde son yanıtı işaretleyen olayın görünür metin parçalarını seçeriz. Araç isteği ve araç sonucu da olaydır.",
+      "İçerik, yazar, hata ve metin parçaları ayrıca kontrol edilir."
+    ],
+    [
+      "run_config",
+      "Ek örnek",
+      "run_config=RunConfig(max_llm_calls=4)",
+      "Bir turun sınırları neler?",
+      "run_async çağrısına verilen RunConfig, o çalıştırmanın model çağrısı sınırı ve streaming gibi seçeneklerini belirleyebilir.",
+      "Örnek sınır dört, gösterdiğimiz akışta çağrı sayısı iki."
+    ]
+  ],
+  [
+    [
+      "id",
+      "Konuşma",
+      "session.id",
+      "Aynı kullanıcı iki sohbet açarsa ne olur?",
+      "İki ayrı oturum kimliği, iki ayrı konuşma geçmişi oluşturur. Bu terminal örneğinde her çalıştırmada yeni bir oturum açılır.",
+      "Oturum kimliği bir tur boyunca sabit kalır."
+    ],
+    [
+      "user_id",
+      "Kullanıcı",
+      "session.user_id  # \"demo_user\"",
+      "Hangi demo hesabını sorguluyoruz?",
+      "ToolContext, oturumdaki kullanıcı kimliğini araca sunar. Demo servisinde bu kimliğe karşılık gelen örnek bir bakiye var.",
+      "Gerçek sistemde kullanıcı kimliği doğrulanmış bir kaynaktan gelmelidir."
+    ],
+    [
+      "app_name",
+      "Uygulama",
+      "session.app_name  # \"bank_assistant\"",
+      "Oturuma yeniden nasıl ulaşırız?",
+      "SessionService, app_name, user_id ve session_id ile oturumu arar. Üçünü de aynı konuşmaya ait değerlerle göndermeliyiz.",
+      "Oturum servisi ile oturum nesnesi farklı görevler üstlenir."
+    ],
+    [
+      "events",
+      "Geçmiş",
+      "[e.author for e in saved.events]",
+      "Bu turda ne oldu?",
+      "Sırayla kullanıcı mesajı, araç çağrısı, araç sonucu ve son yanıt kaydedildi. Session geçmişinde bu örnekte dört olay var.",
+      "Modelin iki defa çağrılması, iki ayrı kullanıcı isteği olduğu anlamına gelmez."
+    ],
+    [
+      "state",
+      "Güncel değer",
+      "saved.state[\"last_answer\"]",
+      "Geçmişten hangi değeri ayırdık?",
+      "output_key ile son yanıtı last_answer anahtarına yazdık. Böylece sonraki adım geçmişi taramadan bu değeri okuyabilir.",
+      "State’e yazılan yanıt anlık bakiye sorgusunun yerini tutmaz."
+    ],
+    [
+      "state_delta",
+      "Değişiklik",
+      "saved.events[-1].actions.state_delta",
+      "Bu olay neyi değiştirdi?",
+      "state_delta, o olayın state’e getirdiği değişiklikleri taşır. Son olayda last_answer alanı eklenir. Önceki üç olayın değişiklik sözlüğü boştur.",
+      "session.state güncel durumu, state_delta tek olayın değişikliğini gösterir."
+    ],
+    [
+      "get_session()",
+      "Yeniden oku",
+      "saved = await sessions.get_session(\n    app_name=APP_NAME,\n    user_id=session.user_id,\n    session_id=session.id,\n)",
+      "Güncel geçmişi nasıl görürüz?",
+      "Runner bittikten sonra oturumu servisten tekrar okuruz. Başlangıçta aldığımız nesnenin her değişikliği yansıtacağını varsaymayız.",
+      "Terminalde --events seçeneği bu kaydı gösterir."
+    ],
+    [
+      "SessionService",
+      "Kalıcılık",
+      "sessions = InMemorySessionService()",
+      "Uygulamayı kapatırsak ne kalır?",
+      "Bu örnekte konuşma bellekte saklanır. Süreç kapanınca kaybolur. Kalıcı bir servis, sonraki süreçte aynı oturuma erişmeyi sağlayabilir.",
+      "Memory, farklı oturumlardaki ilgili bilgileri arama ihtiyacına cevap verir."
+    ]
+  ]
+];
+const record = {"id": "8865ba48-ef10-4b4a-8e25-c8e3c76bd1de", "app_name": "bank_assistant", "user_id": "demo_user", "state": {"last_answer": "Demo hesap bakiyen 1.250,75 TL."}, "events": [{"content": {"parts": [{"text": "Hesabımda ne kadar para var?"}], "role": "user"}, "id": "2d3c4e7d-339c-4891-b352-12ef79632695", "invocation_id": "e-7c97b644-8456-401b-a6e9-7318a96727c4", "author": "user", "actions": {"state_delta": {}, "artifact_delta": {}, "requested_auth_configs": {}, "requested_tool_confirmations": {}}, "node_info": {"path": ""}, "timestamp": 1798236229.0299053}, {"content": {"parts": [{"function_call": {"id": "adk-1522c95d-087e-4b84-b937-6d6c1a983588", "args": {}, "name": "get_balance"}}], "role": "model"}, "id": "d2e9c193-0fcb-4e5d-805f-4f9312815f2e", "invocation_id": "e-7c97b644-8456-401b-a6e9-7318a96727c4", "author": "bank_assistant", "actions": {"state_delta": {}, "artifact_delta": {}, "requested_auth_configs": {}, "requested_tool_confirmations": {}}, "node_info": {"path": "bank_assistant@1"}, "long_running_tool_ids": [], "timestamp": 1798236229.251721}, {"content": {"parts": [{"function_response": {"id": "adk-1522c95d-087e-4b84-b937-6d6c1a983588", "name": "get_balance", "response": {"status": "ok", "amount": "1250.75", "currency": "TRY"}}}], "role": "user"}, "id": "a09f9854-0c66-4596-9585-d739087bb9e4", "invocation_id": "e-7c97b644-8456-401b-a6e9-7318a96727c4", "author": "bank_assistant", "actions": {"state_delta": {}, "artifact_delta": {}, "requested_auth_configs": {}, "requested_tool_confirmations": {}}, "node_info": {"path": "bank_assistant@1"}, "timestamp": 1798236229.3362103}, {"content": {"parts": [{"text": "Demo hesap bakiyen 1.250,75 TL."}], "role": "model"}, "id": "48660f95-4299-4413-8dbb-3aa80163bd9c", "invocation_id": "e-7c97b644-8456-401b-a6e9-7318a96727c4", "author": "bank_assistant", "actions": {"state_delta": {"last_answer": "Demo hesap bakiyen 1.250,75 TL."}, "artifact_delta": {}, "requested_auth_configs": {}, "requested_tool_confirmations": {}}, "node_info": {"path": "bank_assistant@1"}, "timestamp": 1798236229.3584716}], "last_update_time": 1798236229.3584716, "final_flags": [true, false, false, true]};
+const panelNames=['Agent','Runner','Session','Event'];
+let selected=0;
+function showLesson(back){
+    $('lessonTitle').textContent=titles[screenNo-1];
+    $('reference').href='https://adk.dev/'+docs[['model','runtime','session','event'][screenNo-4]][1];
+    const lab=screenNo===7;
+    const items=lab?['Kullanıcı mesajı','Araç çağrısı','Araç sonucu','Son yanıt']:topics[screenNo-4];
+    $('workspace').innerHTML=lab?
+        '<div class="eventbar sheet" id="choices"></div><div class="twopane lab"><div class="sample"><div><span id="eventNo"></span><button id="raw">Tam JSON ↗</button></div><pre id="eventJson"></pre></div><section class="description sheet" id="explain"></section></div>':
+        '<div class="twopane"><div class="picker sheet" id="choices"></div><div class="preview"><div class="sample"><div><span id="origin"></span><span id="status"></span></div><pre id="code"></pre></div><div class="description sheet" id="explain"></div></div></div>';
+    items.forEach((row,i)=>{
+        const btn=document.createElement('button');
+        btn.innerHTML=lab?'<span>'+(i+1)+'</span><div>'+row+'<small>'+['text','function_call','function_response','text'][i]+'</small></div>':'<code>'+row[0]+'</code><small>'+row[1]+'</small>';
+        btn.className=lab?'evtab':'';
+        btn.onclick=()=>selectField(i);$('choices').append(btn);
+    });
+    if(lab)$('raw').onclick=()=>{
+        popup('Event '+(selected+1)+' · ADK 2.17.1','<p>Çevrimdışı testten alınan tam kayıt. Gemini yanıtları testte sabitlenmiştir.</p><pre id="rawText"></pre>');
+        $('rawText').textContent=JSON.stringify(record.events[selected],null,2);
+        $('detail').insertAdjacentHTML('beforeend','<h3>event.actions.escalate</h3><p>Bu kayıtta yok. LoopAgent, bu işareti döngüden çıkmak için kullanır. Bir temsilciye aktarma veya insan onayı (HITL) ayrı bir iş akışı gerektirir.</p>'+links(['event']));
+    };
+    selectField(back?items.length-1:0);
+}
+function selectField(i){
+    selected=i;
+    const buttons=[...$('choices').children];
+    buttons.forEach((b,j)=>{b.classList.toggle('selected',i===j);b.setAttribute('aria-pressed',String(i===j))});
+    $('fieldCount').textContent=(i+1)+' / '+buttons.length;
+    $('more').innerHTML=(i+1<buttons.length?'İleri':screenNo===7?'Başa dön':panelNames[screenNo-3])+icon('right');
+    if(screenNo===7){renderEvent(i);return}
+    const [key,kind,code,title,body,note]=topics[screenNo-4][i];
+    const extra=kind==='Ek örnek';
+    $('origin').textContent=extra?'İsteğe bağlı kullanım':screenNo===4?'bank_assistant/agent.py':screenNo===5?'run_local.py':'Session · demo_user';
+    $('status').textContent=extra?'Bu sürümde kapalı':panelNames[screenNo-4]+'  /  '+key;
+    const snippet=screenNo===4?'root_agent = Agent(\n    '+code.split('\n').join('\n    ')+',\n    # …\n)':code;
+    $('code').innerHTML=escapeText(snippet).replace(/("[^\"\n]*")/g,'<em>$1</em>').replace(/\b(name|model|description|instruction|tools|output_key|sub_agents|input_schema|output_schema|before_tool_callback|app_name|session_service|user_id|new_message|session_id|run_config|async|await|for|in|if|and)\b(?!=<\/em>)/g,'<b>$1</b>');
+    $('explain').innerHTML='<h2>'+title+'</h2><p>'+body+'</p><div class="focusnote">'+note+'</div>';
+}
+function escapeText(t){const el=document.createElement('span');el.textContent=t;return el.innerHTML}
+function renderEvent(i){
+    const e=record.events[i],part=e.content.parts[0];
+    const entries=[
+        ['Bir mesaj, bir tur','Runner, kullanıcı mesajını oturuma yazar. Bu kayıtta is_final_response() true döner. Yazar user olduğu için bu bir asistan yanıtı değildir. Varsayılan run_async akışında uygulamaya verilmez.'],
+        ['Model çağrı istiyor','get_balance için modelin gönderdiği args boş. ADK, ToolContext bilgisini fonksiyon çalışırken sağlar.'],
+        ['Araç sonucu geldi','Çağrı ve sonucun kimlikleri aynı. Bu olayın yazarı bank_assistant, içerik rolü ise user. Bu, kullanıcının ikinci bir mesaj yazdığı anlamına gelmez.'],
+        ['Yanıt state’e yazıldı','output_key sayesinde last_answer değişikliği bu olayla geldi. Oturumda dört kayıt var. Uygulama döngüsü üç olay aldı.']
+    ];
+    const id=x=>x.slice(0,10)+'…';
+    let data={author:e.author,invocation_id:id(e.invocation_id),content:{role:e.content.role,parts:[part]},actions:{state_delta:e.actions.state_delta}};
+    let json=JSON.stringify(data,null,2).replace(/"id": "(adk-[^"]+)"/g,(_,v)=>'"id": "'+id(v)+'"').replace(/"parts": \[\s*\{/g,'"parts": [{').replace(/\}\s*\]/g,'}]').replace(/"actions": \{\s*"state_delta": \{\}\s*\}/g,'"actions": { "state_delta": {} }');
+    $('eventNo').textContent='session.events['+i+']  ·  Seçili alanlar';
+    $('eventJson').innerHTML=escapeText(json).replace(/"([^"]*)"(\s*:)?/g,(_,v,c)=>c?'<b>"'+v+'"</b>:':'<em>"'+v+'"</em>');
+    const values=[['session.events',(i+1)+' kayıt'],['run_async()',i+' olay'],['is_final_response()',i===0?'true · kullanıcı':String(record.final_flags[i])],['session.state',i===3?'last_answer':'{}']];
+    $('explain').innerHTML='<h2>'+entries[i][0]+'</h2><p>'+entries[i][1]+'</p><div class="stats">'+values.map(([a,b])=>'<div><code>'+a+'</code><b>'+b+'</b></div>').join('')+'</div><small>ADK 2.17.1 · Sabit model yanıtıyla test kaydı</small>';
+}
+function moveField(dir){
+    const j=selected+dir;
+    if(j<0)go(screenNo-1,true);
+    else if(j>=$('choices').children.length)go(screenNo===7?1:screenNo+1);
+    else selectField(j);
+}
+$('backField').onclick=()=>moveField(-1);
+$('more').onclick=()=>moveField(1);
+$('lessonHome').onclick=()=>go(1);
+
 go(1);
 new ResizeObserver(draw).observe($('map'));
 </script>

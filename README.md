@@ -1,5 +1,26 @@
 # DL to AI · Google ADK Atölyesi
 
+## 03 · Tek soru, dört olay
+
+[Sunumu](slides/ADK-Atolye.html) açıp Dizin üzerinden 4–7. ekranlara geçin. Ok tuşlarıyla alanlar arasında, Page Up ve Page Down ile sayfalar arasında ilerleyin. Event laboratuvarı, testte sabitlenen model yanıtları ile ADK 2.17.1 tarafından kaydedilen örnek bir oturumu gösterir.
+
+Kurulumdan sonra proje kökünden aşağıdaki komut ile kendi demo oturumunuzun JSON kaydını inceleyebilirsiniz.
+
+```powershell
+.\.venv\Scripts\python.exe src/run_local.py --events
+```
+
+Beklenen örnekte aynı `invocation_id` altında dört kayıt vardır. `run_async()` varsayılan ayarda kullanıcı mesajını uygulama döngüsüne vermediği için döngü üç olay alır. Canlı modelin izlediği yol değişebilir.
+
+| Oturum kaydı | İçerik | İncelenecek alan |
+| --- | --- | --- |
+| 1 | Kullanıcı sorusu | `author` |
+| 2 | Modelin araç isteği | `function_call.name` |
+| 3 | Bakiye sonucu | `function_response.response` |
+| 4 | Son mesaj | `actions.state_delta.last_answer` |
+
+Son olayın değişikliği, `output_key="last_answer"` sayesinde `session.state` içine uygulanır. Geçmişi ve state'i karşılaştırın. Gerçek müşteri verilerini veya sırları terminale yazdırmayın.
+
 ## 02 · Agent bakiyeyi nasıl öğrenir?
 
 İlk sürümde hesap verisi yoktu. Bu sürümde aynı soruya bir araçla yanıt veriyoruz. [Sunumun](slides/ADK-Atolye.html) üçüncü ekranında adımları ok tuşlarıyla izleyin.
@@ -12,7 +33,7 @@ Yalnızca sentetik veriler kullanılır. Terminalde `demo_user` için 1.250,75 T
 
 ### Sürümler arasında geçiş
 
-Temiz bir çalışma kopyasında bir kez `git fetch origin --tags` çalıştırın. Ders sırasında `git switch --detach step-01` ve `git switch --detach step-02` ile geçiş yapabilirsiniz. Ana dala dönmek için `git switch main` kullanın. Kendi değişikliklerinizi saklamak için önce bir dal açın.
+Temiz bir çalışma kopyasında bir kez `git fetch origin --tags` çalıştırın. Ders sırasında sırasıyla `git switch --detach step-01`, `git switch --detach step-02` ve `git switch --detach step-03` ile geçiş yapabilirsiniz. Ana dala dönmek için `git switch main` kullanın. Kendi değişikliklerinizi saklamak için önce bir dal açın.
 
 ## Kurulum
 

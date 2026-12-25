@@ -51,3 +51,10 @@ class BalanceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(saved.events[1].get_function_calls()[0].name, "get_balance")
         self.assertEqual(saved.events[2].get_function_responses()[0].name, "get_balance")
         self.assertTrue(saved.events[-1].is_final_response())
+        self.assertEqual(saved.events[-1].actions.state_delta, {"last_answer": answer})
+        self.assertEqual(saved.state, {"last_answer": answer})
+        self.assertEqual(saved.events[1].get_function_calls()[0].args, {})
+        self.assertEqual(
+            saved.events[1].get_function_calls()[0].id,
+            saved.events[2].get_function_responses()[0].id,
+        )
