@@ -194,6 +194,46 @@ dialog hr{border:0;border-top:1px solid var(--line);margin:18px 0 11px}
  .sample pre{line-height:1.45;font-size:min(1.25vw,2.15vh);padding:1.3em}
 }
 @media(max-width:720px){#eventJson{max-height:35vh;overflow:auto}}
+.turnActions{display:flex;align-items:center;gap:16px}
+#argsOpen{padding:0 14px;border:1px solid #c7bffb;background:#ebe8fe;gap:7px}
+#argsOpen:hover,#argsOpen.cue{background:#5844d7;color:#fff;border-color:#5844d7}
+#argsOpen svg{display:block}
+#dialog.toolDemo{width:min(1190px,95vw);max-width:none;max-height:95dvh;padding:clamp(17px,2.15vw,35px);font-size:clamp(14px,1.21vw,20px);overflow-y:auto}
+.toolDemo .dialoghead{margin-bottom:1em}
+.toolDemo .dialoghead h2{font-size:1.55em}
+.demoControls{display:flex;align-items:center;gap:8px;margin-bottom:1em;flex-wrap:wrap}
+.demoControls button,.revealCall{padding:.55em .95em;line-height:1.25;font-weight:600;font-size:.92em;border-radius:10px;color:#493ab0;background:#f0effb}
+.demoControls button[aria-pressed=true],.revealCall{color:white;background:var(--purple)}
+.demoControls button:hover,.revealCall:hover{box-shadow:0 0 0 2px #b8adf7}
+.demoControls small{color:var(--muted);margin-left:auto}
+.demoQuestion{display:flex;align-items:center;gap:.65em;font-size:1.08em;font-weight:600;padding:0 0 .95em}
+.demoQuestion svg{color:#6353d6}
+.toolColumns{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1em}
+.toolBlock{display:flex;flex-direction:column;color:#eef4ff;background:#111c37;border-radius:16px;overflow:hidden}
+.toolBlock>h3{color:#c3cef2;display:flex;align-items:center;gap:10px;margin:0;font-size:.9em;font-weight:600;padding:.96em 1.24em;border-bottom:1px solid #ffffff26}
+.toolBlock h3 span{color:#7ae6d6}
+#dialog .toolBlock pre{color:#fff;line-height:1.46;background:transparent;padding:1.1em 1.28em;font-size:.94em;border-radius:0;font-family:Consolas,monospace;margin:auto 0}
+.toolBlock pre strong{color:#83ebd8}.toolBlock pre em{color:#ffce92;font-style:normal}
+#callView{margin:auto 0}
+#guess{padding:1.35em;text-align:center}
+#guess p{font-size:1.07em;color:white;margin-bottom:1em}
+.toolNote{display:grid;grid-template-columns:1fr 1fr;gap:1.5em;margin-top:1.1em}
+.toolNote h3{font-size:.98em;margin:0 0 .3em}.toolNote p{font-size:.93em;line-height:1.45}
+.toolDemo details{border-top:1px solid var(--line);margin-top:1.15em;padding-top:.85em}
+.toolDemo summary{font-size:.88em;color:var(--purple);font-weight:650;cursor:pointer}
+.toolDemo code{font-family:Consolas,monospace;color:#523ab5}
+#dialog.toolDemo details pre{font-size:.86em;margin:.6em 0 0}
+@media(max-height:780px){#dialog.toolDemo{font-size:15px;padding:18px 24px}#dialog .toolBlock pre{line-height:1.33;padding:.7em 1.2em}.toolDemo .dialoghead{margin-bottom:.55em}}
+@media(max-width:760px){.toolColumns,.toolNote{grid-template-columns:1fr}.demoControls small{margin-left:0}.turnActions{gap:6px}.turnActions #again span{display:none}#argsOpen{font-size:12px;padding:0 8px}.turnActions #argsOpen svg{display:none}.turnhead{gap:5px}}
+
+@media(min-width:761px){
+ #dialog.toolDemo{font-size:clamp(14px,1.95vh,20px);padding:2.2vh 2vw;max-height:97dvh}
+ #dialog .toolBlock pre{line-height:1.29;padding:.75em 1.2em}
+ .toolDemo .dialoghead,.toolDemo .demoControls{margin-bottom:.64em}
+ .toolDemo .demoQuestion{padding-bottom:.65em}
+ .toolDemo .toolBlock>h3{padding:.76em 1.22em}
+ .toolNote{margin-top:.85em}.toolDemo details{margin-top:.72em;padding-top:.62em}
+}
 </style>
 </head>
 <body>
@@ -209,7 +249,7 @@ dialog hr{border:0;border-top:1px solid var(--line);margin:18px 0 11px}
 <button class="btn primary" id="start">Agent nasıl çalışır?<i data-i="right"></i></button></footer>
 </section>
 <section class="slide" id="tour" hidden>
-<div class="heading turnhead"><h1>Agent nasıl çalışır?</h1><button class="btn" id="again" aria-label="Başa sar" title="Başa sar (R)"><i data-i="reset"></i><span>Başa sar</span></button></div>
+<div class="heading turnhead"><h1>Agent nasıl çalışır?</h1><div class="turnActions"><button class="btn" id="argsOpen" hidden><i data-i="code"></i>Tool ve args</button><button class="btn" id="again" aria-label="Başa sar" title="Başa sar (R)"><i data-i="reset"></i><span>Başa sar</span></button></div></div>
 <div class="stage">
 <div class="question"><i data-i="chat"></i>Hesabımda ne kadar para var?</div>
 <div id="map" role="group" aria-label="Tek agent ile mesaj ve yanıt akışı">
@@ -350,8 +390,8 @@ const simpleSteps=[
 const toolSteps=[
     simpleSteps[0],simpleSteps[1],
     ['runner','agent',['run'],'Agent’ın artık bir aracı var','Aynı soruyu yeniden soruyoruz. Agent’a <code>tools=[get_balance]</code> ekledik.'],
-    ['agent','llm',['prompt'],'İlk model çağrısı','Model, soruyla birlikte aracın adını, açıklamasını ve parametrelerini alır. Henüz bakiyeyi bilmiyor.'],
-    ['llm','agent',['reply'],'Model araç çağrısı ister','Modelin ürettiği <code>function_call</code>, <b>get_balance()</b> isteğini taşır. Kullanıcı kimliği parametreler arasında yok.'],
+    ['agent','llm',['prompt'],'İlk model çağrısı','Model, soruyla birlikte aracın adını ve açıklamasını alır. <b>Tool ve args</b> bölümünde hangi alanları doldurabileceğini inceleyelim.'],
+    ['llm','agent',['reply'],'Model araç çağrısı ister','Model, <code>get_balance</code> için <code>args: {}</code> gönderir. Bu araçta modelin doldurması gereken bir alan yok.'],
     ['agent','session',['event','save'],'Çağrı isteği kayda geçer','Runner, araç isteğini içeren Event’i aynı oturuma kaydeder. Geçmişte şimdi iki olay var.'],
     ['agent','tool',['invoke'],'Python fonksiyonunu ADK çalıştırır','ADK, <code>tool_context</code> sağlar. Araç, <b>demo_user</b> için örnek hesap servisini çağırır.'],
     ['tool','agent',['result'],'Araç sonucu geri döner','<code>function_response</code> içinde <b>1250.75 TRY</b> döner. Tutarın kaynağı örnek hesap servisidir.'],
@@ -420,6 +460,7 @@ function draw(){
 }
 function render(){
     const [from,to,edges,title,body]=steps[step];
+    $('argsOpen').classList.toggle('cue',screenNo===3&&[3,4].includes(step));
     for(const id in nodes){
         $(id).classList.toggle('active',id===to);
         $(id).classList.toggle('from',id===from||(to==='final'&&id==='user'));
@@ -454,6 +495,7 @@ function go(n,end=false){
     playback(false);
     screenNo=Math.min(titles.length,Math.max(1,n));
     const useTool=screenNo===3;
+    $('argsOpen').hidden=!useTool;
     $('counter').textContent=String(screenNo).padStart(2,'0')+' / 0'+titles.length;
     $('total').textContent='0'+titles.length;
     $('intro').hidden=screenNo!==1;
@@ -796,6 +838,52 @@ function moveField(dir){
 $('backField').onclick=()=>moveField(-1);
 $('more').onclick=()=>moveField(1);
 $('lessonHome').onclick=()=>go(1);
+
+// Aynı ADK sürümünden alınan iki araç tanımını, örnek model çağrılarıyla karşılaştır.
+const definitions=[{"description": "Mevcut kullanıcının demo hesap bakiyesini ve para birimini getirir.", "name": "get_balance"}, {"description": "Seçilen para birimindeki demo hesap bakiyesini getirir.", "name": "get_currency_balance", "parameters_json_schema": {"properties": {"currency": {"enum": ["TRY", "USD"], "title": "Currency", "type": "string"}}, "required": ["currency"], "title": "get_currency_balanceParams", "type": "object"}}];
+const examples=[
+    ['Mevcut araç','Hesabımda ne kadar para var?',null],
+    ['TL hesabı','TL hesabımda ne kadar var?','TRY'],
+    ['Dolar hesabı','Dolar hesabımda ne kadar var?','USD']
+];
+function toolJSON(data){
+    const text=JSON.stringify(data,null,2).replace(/\[\s*"TRY",\s*"USD"\s*\]/g,'["TRY", "USD"]').replace(/\[\s*"currency"\s*\]/g,'["currency"]');
+    return escapeText(text).replace(/"([^"]*)"(\s*:)?/g,(_,v,c)=>c?'<strong>"'+v+'"</strong>:':'<em>"'+v+'"</em>');
+}
+function selectExample(i){
+    const [,question,currency]=examples[i];
+    const def=definitions[currency?1:0];
+    const call={name:def.name,args:currency?{currency}:{}};
+    document.querySelectorAll('[data-case]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.case)===i)));
+    $('demoType').textContent=currency?'Ek örnek · Sunuma özel':'Projedeki fonksiyon';
+    $('promptText').textContent=question;
+    $('toolDef').innerHTML=toolJSON(def);
+    $('callView').innerHTML=toolJSON({function_call:call});
+    $('callView').hidden=true;
+    $('guess').hidden=false;
+    $('guessText').textContent=currency?'Model currency alanına ne yazmalı?':'Model hangi argümanları göndermeli?';
+    $('whyArgs').innerHTML=currency?'İki soruda da araç tanımı aynı. Model, sorudaki para birimini şemadaki seçeneklerden biriyle eşleştirir.':'Bu fonksiyonda modele açık bir parametre yok. Sence kullanıcı kimliğini kim belirliyor?';
+    $('signature').textContent=currency?'def get_currency_balance(currency: Literal["TRY", "USD"], tool_context: ToolContext):\n    """'+def.description+'"""\n    ...':'def get_balance(tool_context: ToolContext) -> dict[str, str]:\n    """'+def.description+'"""\n    return read_balance(tool_context.user_id)';
+    $('reveal').onclick=()=>{
+        $('guess').hidden=true;
+        $('callView').hidden=false;
+        $('whyArgs').innerHTML=currency?'Model <code>currency</code> alanını <code>"'+currency+'"</code> olarak doldurdu. ADK bu değeri Python fonksiyonuna iletir.':'Model <code>args: {}</code> gönderdi. Kullanıcı kimliği için modelin dolduracağı bir alan yok.';
+    };
+}
+function openArgs(){
+    $('dialog').classList.add('toolDemo');
+    popup('Model ne görür, ne gönderir?',
+    '<div class="demoControls">'+examples.map(([label],i)=>'<button data-case="'+i+'">'+label+'</button>').join('')+'<small id="demoType"></small></div>'+
+    '<div class="demoQuestion">'+icon('chat')+'<span id="promptText"></span></div>'+
+    '<div class="toolColumns"><section class="toolBlock"><h3><span>01</span> Modele giden araç tanımı</h3><pre id="toolDef"></pre></section>'+
+    '<section class="toolBlock"><h3><span>02</span> Modelden dönen örnek çağrı</h3><div id="guess"><p id="guessText"></p><button id="reveal" class="revealCall">Çağrıyı göster →</button></div><pre id="callView" hidden></pre></section></div>'+
+    '<div class="toolNote"><div><h3>Argümanları kim seçer?</h3><p id="whyArgs"></p></div><div><h3>tool_context nereden gelir?</h3><p>ADK, araç çalışırken bu nesneyi sağlar. Araç, oturumdaki kullanıcı kimliğini <code>tool_context.user_id</code> ile okur. Model bu alanı doldurmaz.</p></div></div>'+
+    '<details><summary>Python imzası ve açıklama metni</summary><pre id="signature"></pre><p>ADK, fonksiyonun adından, docstring’inden ve tip ipuçlarından tanım üretir. Görünen şemalar ADK 2.17.1 ile oluşturuldu.</p></details>');
+    document.querySelectorAll('[data-case]').forEach(b=>b.onclick=()=>selectExample(+b.dataset.case));
+    selectExample(0);
+}
+$('argsOpen').onclick=openArgs;
+$('dialog').addEventListener('close',()=>$('dialog').classList.remove('toolDemo'));
 
 go(1);
 new ResizeObserver(draw).observe($('map'));

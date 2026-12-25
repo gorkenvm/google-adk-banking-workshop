@@ -23,6 +23,8 @@ Son olayın değişikliği, `output_key="last_answer"` sayesinde `session.state`
 
 ## 02 · Agent bakiyeyi nasıl öğrenir?
 
+Üçüncü ekranda **Tool ve args** düğmesine basın. Önce mevcut fonksiyonu, sonra TL ve dolar örneklerini inceleyin. Mevcut araçta modelin dolduracağı alan yoktur. ADK, `tool_context` nesnesini çalışma anında sağlar. Diğer iki örnek yalnızca sunumda yer alır. Aynı araç tanımında farklı soruların `currency` alanını nasıl değiştirdiğini gösterir.
+
 İlk sürümde hesap verisi yoktu. Bu sürümde aynı soruya bir araçla yanıt veriyoruz. [Sunumun](slides/ADK-Atolye.html) üçüncü ekranında adımları ok tuşlarıyla izleyin.
 
 1. Model, `get_balance()` çağrısı ister. Kullanıcı kimliğini seçmez.
@@ -34,6 +36,8 @@ Yalnızca sentetik veriler kullanılır. Terminalde `demo_user` için 1.250,75 T
 ### Sürümler arasında geçiş
 
 Temiz bir çalışma kopyasında bir kez `git fetch origin --tags` çalıştırın. Ders sırasında sırasıyla `git switch --detach step-01`, `git switch --detach step-02` ve `git switch --detach step-03` ile geçiş yapabilirsiniz. Ana dala dönmek için `git switch main` kullanın. Kendi değişikliklerinizi saklamak için önce bir dal açın.
+
+Etiketler o aşamanın sunumunu da geri getirir. Ders boyunca güncel sunumu açık tutmak için önce `main` dalında `git worktree add --detach ../adk-ders step-01` komutuyla ayrı bir kod klasörü oluşturabilirsiniz. Sunumu ana klasörden açın. Kurulumu ve sürüm geçişlerini `adk-ders` içinde yapın.
 
 ## Kurulum
 

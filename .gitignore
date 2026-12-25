@@ -9,3 +9,7 @@ __pycache__/
 *.log
 *.db
 *.db-*
+/slides/ADK-Atlas.html
+/scripts/ADK-Atolye.bundle
+/scripts/Publish-Workshop.ps1
+/scripts/push-verification.json
