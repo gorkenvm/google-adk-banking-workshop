@@ -1,8 +1,18 @@
 # DL to AI · Google ADK Atölyesi
 
-## 01 · Hesabımda ne kadar para var?
+## 02 · Agent bakiyeyi nasıl öğrenir?
 
-İlk hedef, tek bir mesajın uygulamadan modele gidip kullanıcıya nasıl döndüğünü görmek. Asistanın henüz hesap verisine erişimi yok. Beklenen davranış, tutar uydurmadan bu sınırı açıklaması. Gerçek müşteri verisi kullanmayın.
+İlk sürümde hesap verisi yoktu. Bu sürümde aynı soruya bir araçla yanıt veriyoruz. [Sunumun](slides/ADK-Atolye.html) üçüncü ekranında adımları ok tuşlarıyla izleyin.
+
+1. Model, `get_balance()` çağrısı ister. Kullanıcı kimliğini seçmez.
+2. ADK, `tools.py` içindeki fonksiyona `ToolContext` sağlar. Fonksiyon, oturumdaki kullanıcı için `services.py` içindeki örnek veriyi okur.
+3. Model araç sonucunu alır ve kullanıcıya yanıt verir.
+
+Yalnızca sentetik veriler kullanılır. Terminalde `demo_user` için 1.250,75 TL, `user` için 840,00 TL tanımlıdır. Diğer kullanıcılar için servis `not_found` döndürür. Bu örnekteki kullanıcı kimliği gerçek bir banka hesabına erişim yetkisi sağlamaz.
+
+### Sürümler arasında geçiş
+
+Temiz bir çalışma kopyasında bir kez `git fetch origin --tags` çalıştırın. Ders sırasında `git switch --detach step-01` ve `git switch --detach step-02` ile geçiş yapabilirsiniz. Ana dala dönmek için `git switch main` kullanın. Kendi değişikliklerinizi saklamak için önce bir dal açın.
 
 ## Kurulum
 
@@ -28,7 +38,7 @@ Anahtarı kaynak koduna eklemeyin. Yerel ayarlar deploy edilecek paketin dışı
 .\.venv\Scripts\python.exe src/run_local.py
 ```
 
-Bu komut bir Gemini isteği gönderir. API kotası kullanır. Örnek yanıt “Hesap bilgilerine erişemediğim için bakiyeni göremiyorum.” Cümlenin değişmesi normaldir.
+Bu komut Gemini API kotası kullanır. Örnek yanıt “Demo hesap bakiyen 1.250,75 TL.” Cümlenin değişmesi normaldir. Beklenen akışta model iki kez, araç bir kez çağrılır.
 
 | Sunumda | Kodda |
 | --- | --- |
@@ -39,7 +49,7 @@ Bu komut bir Gemini isteği gönderir. API kotası kullanır. Örnek yanıt “H
 | Dönüş | Runner, agent’ın ürettiği olayları işler ve uygulamaya iletir. |
 | Final yanıt | `ask()` son yanıtın görünür metnini döndürür. |
 
-**Sınıfa soru** · Agent doğru talimatı alıyor. Peki bakiyeyi hangi kaynaktan öğrenebilir?
+**Sınıfa soru** · Tek bir soru sorduk. Neden oturum geçmişinde dört olay görüyoruz?
 
 ## Çevrimdışı kontrol
 
@@ -51,19 +61,21 @@ try { ..\.venv\Scripts\python.exe -m unittest discover -s ../tests -v }
 finally { Pop-Location }
 ```
 
-Testler soru ile yanıtın aynı oturuma yazılmasını, görünür metnin seçilmesini, hata olayını ve boş yanıtı kontrol eder. Modelin talimatlara uyup uymadığı ayrıca canlı evaluation ile ölçülecek.
+Testler araç çağrısını, servisten dönen tutarı, dört olayın aynı tura ait olduğunu, bulunamayan hesabı, görünür metni ve hataları kontrol eder. Gerçek modelin araç seçimi ayrıca canlı evaluation ile ölçülecek.
 
 ## İki saatlik ders planı
 
 | Dakika | Uygulama | Kontrol sorusu |
 | --- | --- | --- |
 | 00–10 | Araç haritası ve banka sorusu | Modelin elinde hangi veri var? |
-| 10–30 | Tek agent, Runner, Session ve Event | Mesaj ile yanıtı aynı oturumda görebiliyor muyuz? |
-| 30–55 | Sentetik hesap verisi ve bakiye aracı | Bakiye sorulunca doğru araç çağrılıyor mu? |
-| 55–70 | Hata senaryosu ve bir callback | Hesap bulunamadığında asistan ne söylüyor? |
-| 70–85 | ADK Web ile tracing | Model ve araç kaç kez çağrıldı? |
-| 85–100 | Hazır örneklerle evaluation | Bakiye, selamlaşma ve bulunamayan hesap senaryoları geçiyor mu? |
-| 100–120 | Eğitmen projesinde Cloud Run dağıtımı ve doğrulama | Kimlik doğrulamalı istek yanıt alıyor mu? |
+| 10–25 | Tek agent, Runner ve Session | Model hangi bilgilere erişebilir? |
+| 25–40 | Sentetik hesap verisi ve bakiye aracı | Tutarı hangi bileşen getiriyor? |
+| 40–60 | Agent, Runner, Session ve Event laboratuvarı | Hangi olaylar kaydedildi? |
+| 60–75 | Callback, Plugin ve fallback | Servis yanıt vermezse ne yaparız? |
+| 75–85 | Multi-Agent, Memory, escalation ve HITL | Hangi durumda insan onayı gerekir? |
+| 85–95 | ADK Web ile tracing | Model ve araç kaç kez çağrıldı? |
+| 95–105 | Hazır örneklerle evaluation | Hangi senaryolar geçti? |
+| 105–120 | Eğitmen projesinde Cloud Run dağıtımı ve doğrulama | Kimlik doğrulamalı istek yanıt alıyor mu? |
 
 ## Eğitmen hazırlığı
 

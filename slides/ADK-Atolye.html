@@ -120,18 +120,33 @@ dialog hr{border:0;border-top:1px solid var(--line);margin:18px 0 11px}
  .node{height:10vh}#stepBody{font-size:18px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#tour.withTool .node{width:18%;max-width:260px}
+#tour.withTool .node strong{font-size:clamp(14px,1.55vw,30px)}
+#metrics{position:absolute;top:75%;left:87.5%;width:19%;transform:translate(-50%,-50%);color:#dce6ff;font-size:clamp(13px,1.2vw,24px);line-height:1.7;max-width:235px}
+#metrics div{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff24}
+#metrics div:last-child{border:0}
+#metrics b{color:#78f6df;font-size:1.12em;font-variant-numeric:tabular-nums}
+#counter{font-size:clamp(13px,1.2vw,22px);color:var(--purple);font-weight:650;margin-right:5px}
+#counter:hover{text-decoration:underline}
+#stepBody code{font-size:.94em;color:#403293;background:#f1efff;padding:1px 4px;border-radius:4px}
+.jumps{display:grid;gap:5px}.jumps button{text-align:left;display:flex;align-items:center;gap:14px;font-weight:600;padding:9px 14px;border-radius:11px}
+.jumps button span{color:var(--purple);font-variant-numeric:tabular-nums}
+.jumps button:hover,.jumps button.current{background:#efedff}
+@media(max-width:1080px){#tour.withTool .node{flex-direction:column;gap:6px}}
+@media(max-width:650px){#tour.withTool .node strong{font-size:clamp(10px,2.65vw,14px)}#metrics{font-size:11px;width:20%}#tour.withTool .node{width:19%}.tools .btn{font-size:0;gap:0}.tools .btn .ic{width:18px}#counter{font-size:12px;margin-right:2px}.brand{font-size:13px}.turnhead h1{font-size:21px}#next{min-width:0}}
 </style>
 </head>
 <body>
 <main class="frame">
 <header>
 <button class="brand" id="brand" aria-label="Araç haritasını aç"><img id="brandLogo" alt="">Google ADK Atölyesi<span>DL to AI</span></button>
-<div class="tools"><button class="btn" id="index"><i data-i="book"></i>Dizin</button><button class="iconbtn" id="full" title="Tam ekran (F)" aria-label="Tam ekran"><i data-i="expand"></i></button></div>
+<div class="tools"><button id="counter" title="Sayfa seç"></button><button class="btn" id="index"><i data-i="book"></i>Dizin</button><button class="iconbtn" id="full" title="Tam ekran (F)" aria-label="Tam ekran"><i data-i="expand"></i></button></div>
 </header>
 <section class="slide" id="intro">
 <div class="heading"><h1>Agent geliştirme araçları</h1></div>
 <div id="catalog" class="sheet"></div>
-<footer><div class="progress"><b>01</b><span class="track"><i class="on"></i><i></i></span>02</div>
+<footer><div class="progress"><b>01</b><span class="track"><i class="on"></i><i></i></span><span id="total">03</span></div>
 <button class="btn primary" id="start">Agent nasıl çalışır?<i data-i="right"></i></button></footer>
 </section>
 <section class="slide" id="tour" hidden>
@@ -139,7 +154,7 @@ dialog hr{border:0;border-top:1px solid var(--line);margin:18px 0 11px}
 <div class="stage">
 <div class="question"><i data-i="chat"></i>Hesabımda ne kadar para var?</div>
 <div id="map" role="group" aria-label="Tek agent ile mesaj ve yanıt akışı">
-<svg id="connections" aria-hidden="true"></svg>
+<svg id="connections" aria-hidden="true"></svg><div id="metrics" hidden></div>
 </div>
 </div>
 <div class="callout sheet"><nav id="timeline" aria-label="Akış adımları"><span id="count"></span></nav>
@@ -207,6 +222,7 @@ const logoSources={
   "oai": "https://shopapi.mfttai.com/uploads/category/2026/04/212bc7a1-299d-4853-8621-bf28d4643020.jpg"
 };
 const icons={
+  tool:'M14 6l4 4 3-3a6 6 0 0 1-8 7L6 21a2.1 2.1 0 0 1-3-3l7-7a6 6 0 0 1 7-8z',
   book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
   expand:'M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5',
   right:'M4 12h16m-7-7 7 7-7 7',left:'M20 12H4m7 7-7-7 7-7',
@@ -238,6 +254,7 @@ for(const [symbol,name,brands] of groups){
     $('catalog').insertAdjacentHTML('beforeend','<section class="family"><h2 class="sectiontitle">'+icon(symbol)+name+'</h2><div class="grid">'+tiles+'</div></section>');
 }
 const docs={
+    tool:['Function tools','tools-custom/function-tools/'],
     runtime:['Runner ve olay döngüsü','runtime/event-loop/'],
     session:['Session ve SessionService','sessions/session/'],
     model:['LLM Agent','agents/llm-agents/'],
@@ -248,14 +265,15 @@ function links(keys){
     return '<hr>'+keys.map(k=>'<a target="_blank" rel="noopener noreferrer" href="https://adk.dev/'+docs[k][1]+'">'+docs[k][0]+' ↗</a>').join('');
 }
 const nodes={
+    tool:['Tool',87.5,25,'#9aeeae','ADK, get_balance fonksiyonunu çağırırken ToolContext sağlar. Fonksiyon, oturumdaki kullanıcı için sentetik bakiyeyi servisten okur.','tool'],
     user:['Kullanıcı',17,25,'#7ce7d6','Kullanıcı soruyu uygulamaya yazar. Uygulama, metni bir mesaj olarak Runner’a iletir.','runtime'],
     runner:['Runner',50,25,'#c2afff','Runner oturumu bulur, agent’ı çalıştırır ve üretilen olayları işler. Uygulama bu olayları Runner üzerinden alır.','runtime'],
     agent:['Agent',83,25,'#ffcb8e','Bu örnekte tek bir LlmAgent var. Agent’ın talimatı ve konuşma geçmişi, modele gönderilen isteği şekillendirir.','model'],
     final:['Final yanıt',17,75,'#7ce7d6','Uygulama bu tek agent’lı örnekte son yanıt olayındaki metni kullanıcıya gösterir.','event'],
     session:['Session',50,75,'#91c9ff','Bir konuşmanın olay geçmişini ve durumunu tutar. Runner, SessionService aracılığıyla bu kaydı okur ve günceller.','session'],
-    llm:['LLM',83,75,'#ffc58a','Dil modeli, istekteki bilgilerden bir yanıt üretir. Bu örnekte modele banka verisi verilmedi.','model']
+    llm:['LLM',83,75,'#ffc58a','Dil modeli, istekteki bilgilerden bir yanıt üretir. Bu turda kullanabileceği araçları agent belirler.','model']
 };
-const steps=[
+const simpleSteps=[
   ['user','runner',['ask'],'Soru Runner’a ulaşır','Uygulama mesajı, kullanıcı kimliğini ve oturum kimliğini <b>Runner</b>’a iletir.'],
   ['runner','session',['read','save'],'Runner konuşmayı bulur','<b>SessionService</b> üzerinden mevcut oturumu alır ve kullanıcının mesajını konuşma geçmişine ekler.'],
   ['runner','agent',['run'],'Runner agent’ı çalıştırır','<b>Agent</b>, oturumdaki mesajlara erişir. Bu örnekte ona “Hesap bilgisi yoksa bakiye tahmin etme.” talimatını verdik.'],
@@ -265,7 +283,22 @@ const steps=[
   ['runner','session',['save'],'Yanıt konuşma geçmişine eklenir','Runner, yanıt olayını <b>SessionService</b> aracılığıyla aynı oturuma kaydeder. Artık hem soru hem yanıt geçmişte yer alır.'],
   ['runner','final',['output','show'],'Uygulama son yanıtı gösterir','Runner’dan gelen olayın içindeki metin ekrana çıkar.<br><b>“Hesap bilgilerine erişimim olmadığı için bakiyeni göremiyorum.”</b>']
 ];
-let step=0,timer=0;
+const toolSteps=[
+    simpleSteps[0],simpleSteps[1],
+    ['runner','agent',['run'],'Agent’ın artık bir aracı var','Aynı soruyu yeniden soruyoruz. Agent’a <code>tools=[get_balance]</code> ekledik.'],
+    ['agent','llm',['prompt'],'İlk model çağrısı','Model, soruyla birlikte aracın adını, açıklamasını ve parametrelerini alır. Henüz bakiyeyi bilmiyor.'],
+    ['llm','agent',['reply'],'Model araç çağrısı ister','Modelin ürettiği <code>function_call</code>, <b>get_balance()</b> isteğini taşır. Kullanıcı kimliği parametreler arasında yok.'],
+    ['agent','session',['event','save'],'Çağrı isteği kayda geçer','Runner, araç isteğini içeren Event’i aynı oturuma kaydeder. Geçmişte şimdi iki olay var.'],
+    ['agent','tool',['invoke'],'Python fonksiyonunu ADK çalıştırır','ADK, <code>tool_context</code> sağlar. Araç, <b>demo_user</b> için örnek hesap servisini çağırır.'],
+    ['tool','agent',['result'],'Araç sonucu geri döner','<code>function_response</code> içinde <b>1250.75 TRY</b> döner. Tutarın kaynağı örnek hesap servisidir.'],
+    ['agent','session',['event','save'],'Araç sonucu da oturuma yazılır','Runner, araç sonucunu üçüncü Event olarak kaydeder. Çağrı ve sonucu aynı araç çağrısı kimliğiyle eşleştirebiliriz.'],
+    ['agent','llm',['prompt'],'İkinci model çağrısı','Agent, konuşma geçmişine eklenen araç sonucunu modele gönderir. Model artık tutarı ve para birimini görüyor.'],
+    ['llm','agent',['reply'],'Model kullanıcı için yanıt yazar','Bu örnekte model <b>1250.75 TRY</b> değerini Türkçe biçimlendirir. Yeni bir araç çağrısı istemez.'],
+    ['agent','session',['event','save'],'Son yanıt kaydedilir','Runner son yanıtı kaydeder. Tek bir sorunun ardından oturumda dört Event var.'],
+    ['runner','final',['output','show'],'Aynı soru, bu kez bir veri kaynağı var','<b>“Demo hesap bakiyen 1.250,75 TL.”</b> Bu turda iki model çağrısı ve bir araç çağrısı yapıldı.']
+];
+const titles=['Agent geliştirme araçları','Agent nasıl çalışır?','Agent bakiyeyi nasıl öğrenir?'];
+let steps=simpleSteps,screenNo=1,step=0,timer=0;
 for(const [id,[name,x,y,c,info,source]] of Object.entries(nodes)){
     const el=document.createElement('button');
     el.id=id;el.className='node';el.style.cssText='left:'+x+'%;top:'+y+'%;--c:'+c;
@@ -274,11 +307,14 @@ for(const [id,[name,x,y,c,info,source]] of Object.entries(nodes)){
     el.onclick=()=>popup(name,'<p>'+info+'</p>'+links([source]));
     $('map').append(el);
 }
+function timeline(){
+$('timeline').querySelectorAll('.tick').forEach(el=>el.remove());
 steps.forEach((s,i)=>{
     const btn=document.createElement('button');btn.className='tick';
     btn.title=(i+1)+'. '+s[3];btn.setAttribute('aria-label',btn.title);btn.onclick=()=>jump(i);
     $('timeline').append(btn);
 });
+}
 // Tüm oklar düğüm kenarları üzerinden hesaplanır.
 function draw(){
     if($('tour').hidden)return;
@@ -301,6 +337,11 @@ function draw(){
         output:line(xx,r.b+4)+' V'+(yy-10)+' q0 10 -10 10 H'+(fx+10)+' q-10 0 -10 10 V'+(f.t-6),
         show:line(f.x-10,f.t-4,u.x-10,u.b+6)
     };
+    if(screenNo===3){
+        const t=bounds('tool');
+        wires.invoke=line(a.r+4,a.y-10,t.l-5,t.y-10);
+        wires.result=line(t.l-4,t.y+10,a.r+5,a.y+10);
+    }
     const markers=['#7281a2','#73f0d9'].map((c,i)=>'<marker id="arrow'+i+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10L2 5Z" fill="'+c+'"/></marker>').join('');
     let svg='<defs>'+markers+'</defs>';
     for(const [key,d] of Object.entries(wires)){
@@ -317,7 +358,11 @@ function render(){
     const [from,to,edges,title,body]=steps[step];
     for(const id in nodes){
         $(id).classList.toggle('active',id===to);
-        $(id).classList.toggle('from',id===from||(step===7&&id==='user'));
+        $(id).classList.toggle('from',id===from||(to==='final'&&id==='user'));
+    }
+    if(screenNo===3){
+        const metrics=[['LLM',Number(step>=3)+Number(step>=9)],['Tool',Number(step>=6)],['Event',[1,5,8,11].filter(n=>step>=n).length]];
+        $('metrics').innerHTML=metrics.map(([label,n])=>'<div>'+label+'<b>'+n+'</b></div>').join('');
     }
     $('count').textContent='Adım '+(step+1)+' / '+steps.length;
     document.querySelectorAll('.tick').forEach((el,i)=>{
@@ -325,8 +370,8 @@ function render(){
         el.setAttribute('aria-current',i===step?'step':'false');
     });
     $('stepTitle').textContent=title;$('stepBody').innerHTML=body;
-    $('next').innerHTML=step===steps.length-1?'Başa sar'+icon('reset'):'İleri'+icon('right');
-    $('previous').disabled=step===0;
+    $('next').innerHTML=step===steps.length-1?(screenNo<titles.length?(screenNo===2?'Tool ekle':'Agent')+icon('right'):'Başa sar'+icon('reset')):'İleri'+icon('right');
+    $('previous').disabled=false;
     draw();
 }
 function playback(run){
@@ -341,27 +386,48 @@ function playback(run){
 function jump(n){
     playback(false);step=Math.max(0,Math.min(steps.length-1,n));render();
 }
-function page(tour){
-    playback(false);$('intro').hidden=tour;$('tour').hidden=!tour;
-    if(tour)jump(0);
+function go(n,end=false){
+    playback(false);
+    screenNo=Math.min(titles.length,Math.max(1,n));
+    const useTool=screenNo===3;
+    $('counter').textContent=String(screenNo).padStart(2,'0')+' / 0'+titles.length;
+    $('total').textContent='0'+titles.length;
+    $('intro').hidden=screenNo!==1;
+    $('tour').hidden=screenNo!==2&&!useTool;
+    $('tour').classList.toggle('withTool',useTool);
+    $('metrics').hidden=$('tool').hidden=!useTool;
+    if(!$('tour').hidden){
+        document.querySelector('#tour h1').textContent=titles[screenNo-1];
+        for(const [id,entry] of Object.entries(nodes)){
+            $(id).style.left=(useTool?({17:12.5,50:37.5,83:62.5}[entry[1]]??87.5):entry[1])+'%';
+        }
+        steps=useTool?toolSteps:simpleSteps;
+        timeline();jump(end?steps.length-1:0);
+    }
     window.scrollTo(0,0);
+}
+function advance(dir){
+    if(!$('tour').hidden&&step+dir>=0&&step+dir<steps.length)jump(step+dir);
+    else if(screenNo===titles.length&&dir===1)jump(0);
+    else go(screenNo+dir,dir<0);
 }
 function popup(title,content){
     playback(false);$('dialogTitle').textContent=title;$('detail').innerHTML=content;$('dialog').showModal();
 }
-$('index').onclick=()=>popup('Atölye dizini',
-    '<h3>Tek agent ile bir konuşma turu</h3><p>Kullanıcı mesajı, Runner, Session, Agent, LLM ve final yanıt. Runner, SessionService ile oturumu yönetir. Agent’ın yanıtı bir Event içinde döner.</p>'+
-    '<h3>Atlas’taki diğer başlıklar</h3><p>Context, State, Memory, Artifact, Tool, Sub-agent, Orchestration, Callback, Pydantic ve run_async.</p>'+
-    '<h3>Geliştirme ve genişletme</h3><p>App, RunConfig, Plugin ve ADK Web.</p>'+
-    '<hr><p>← → &nbsp; Adım değiştir &nbsp; · &nbsp; R &nbsp; Başa sar &nbsp; · &nbsp; F &nbsp; Tam ekran</p>'+
-    '<h3>Resmî Google ADK kaynakları</h3>'+links(['runtime','session','model','event','all']));
+$('index').onclick=$('counter').onclick=()=>{
+    popup('Atölye dizini','<div class="jumps">'+titles.map((t,i)=>'<button class="'+(screenNo===i+1?'current':'')+'" data-page="'+(i+1)+'"><span>0'+(i+1)+'</span>'+t+'</button>').join('')+'</div>'+
+    '<hr><p>← → &nbsp; İlerle &nbsp; · &nbsp; R &nbsp; Başa sar &nbsp; · &nbsp; F &nbsp; Tam ekran</p>'+
+    '<h3>Sonraki konular</h3><p>Callback, Plugin, fallback, Memory, Multi-Agent, escalation ve insan onayı (HITL). Ardından tracing, evaluation ve Cloud Run.</p>'+
+    '<h3>Resmî Google ADK kaynakları</h3>'+links(['runtime','session','model','event','tool','all']));
+    document.querySelectorAll('[data-page]').forEach(el=>el.onclick=()=>{$('dialog').close();go(+el.dataset.page)});
+};
 $('close').onclick=()=>$('dialog').close();
 $('dialog').onclick=e=>{const d=$('dialog'),r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()};
-$('start').onclick=()=>page(true);
-$('home').onclick=$('brand').onclick=()=>page(false);
+$('start').onclick=()=>go(2);
+$('home').onclick=$('brand').onclick=()=>go(1);
 $('again').onclick=()=>jump(0);
-$('previous').onclick=()=>jump(step-1);
-$('next').onclick=()=>jump((step+1)%steps.length);
+$('previous').onclick=()=>advance(-1);
+$('next').onclick=()=>advance(1);
 $('play').onclick=()=>playback(!timer);
 $('full').onclick=async()=>{
     try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
@@ -370,15 +436,16 @@ $('full').onclick=async()=>{
 document.addEventListener('keydown',e=>{
     if(e.altKey||e.ctrlKey||e.metaKey||$('dialog').open)return;
     const key=e.key.toLowerCase(),inTour=!$('tour').hidden;
-    if(key==='arrowright'){inTour?jump(step+1):page(true)}
-    else if(key==='arrowleft'&&inTour){step?jump(step-1):page(false)}
+    if(key==='arrowright'){advance(1)}
+    else if(key==='arrowleft'){advance(-1)}
     else if(key==='r'&&inTour)jump(0);
     else if(key==='f')$('full').click();
-    else if(key==='home')page(false);
+    else if(key==='home')go(1);
     else return;
     e.preventDefault();
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)playback(false)});
+go(1);
 new ResizeObserver(draw).observe($('map'));
 </script>
 </body>
