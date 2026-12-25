@@ -68,8 +68,16 @@ footer{padding:clamp(12px,2.3vh,26px) 0;gap:10px}
 .wire{fill:none;stroke-width:1.75;stroke:#7281a2;stroke-linecap:round}
 .wire.lit{stroke:#73f0d9;stroke-width:2.8}
 .callout{margin-top:var(--gap);padding:clamp(14px,2.45vh,28px) clamp(15px,2.6vw,31px)}
-#timeline{display:flex;align-items:center;gap:6px;margin-bottom:clamp(10px,1.6vh,21px)}
-.tick{position:relative;flex:1;height:14px}
+.stepbar{display:flex;align-items:center;gap:6px;margin-bottom:clamp(10px,1.6vh,21px)}
+.stepbar .tick{position:relative;flex:1;height:24px;margin-block:-5px;min-width:0}
+#fieldTimeline{margin:0 0 clamp(8px,1vh,12px);padding:0 3px}
+#fieldTimeline .tick::after{background:#d9dfed}
+#fieldTimeline .tick.done::after{background:#b4aaf4}
+#fieldTimeline .tick.now::after,#fieldTimeline .tick:hover::after{background:var(--purple)}
+#fieldTimeline span{font-weight:650;font-size:.94em;color:var(--purple);margin-right:8px;font-variant-numeric:tabular-nums}
+#compareArgs{align-self:flex-start;color:var(--purple);font-weight:600;font-size:.92em;padding:.55em 0}
+#compareArgs:hover{text-decoration:underline}
+.lab .sample #eventJson.callOnly{font-size:clamp(15px,1.48vw,27px);line-height:1.6}
 .tick::after{display:block;content:"";height:5px;border-radius:6px;background:#e3e6f1}
 .tick.done::after{background:#bbb4f7}.tick.now::after,.tick:hover::after{background:var(--purple)}
 #count{font-size:13px;font-weight:650;color:var(--purple);margin-right:8px;font-variant-numeric:tabular-nums}
@@ -234,6 +242,24 @@ dialog hr{border:0;border-top:1px solid var(--line);margin:18px 0 11px}
  .toolDemo .toolBlock>h3{padding:.76em 1.22em}
  .toolNote{margin-top:.85em}.toolDemo details{margin-top:.72em;padding-top:.62em}
 }
+.routeDemo{display:flex;flex-direction:column;min-height:0;flex:1;justify-content:space-evenly;padding:1em 1.35em;border-radius:20px;background-color:#111c37;background-image:radial-gradient(#9eaee422 1px,transparent 1.2px);background-size:19px 19px;color:white}
+.routeDemo header{height:auto;border:0;gap:12px;flex-wrap:wrap;margin-bottom:1em}
+.routeDemo header strong{font-size:1.1em;letter-spacing:-.02em}
+.routeDemo header code{color:#b7d6f9;font-size:.91em}
+#routeNodes{display:flex;align-items:center;justify-content:center;gap:1.2vw}
+#routeNodes button{flex:1;max-width:27%;padding:.85em .3em;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,#111c37);border-radius:14px}
+#routeNodes button:hover,#routeNodes button:focus-visible{box-shadow:0 0 0 3px var(--accent)}
+#routeNodes b,#routeNodes code{display:block}
+#routeNodes b{color:var(--accent);font-size:1.06em}
+#routeNodes code{font-size:.92em;margin-top:.38em;overflow-wrap:anywhere}
+#routeNodes .ic{color:#8eaad5;width:1.6em;height:1.6em}
+.caseResult{display:grid;grid-template-columns:1.1fr 1fr;gap:var(--gap)}
+.caseResult .description{padding:1.15em 1.35em}
+.caseResult .description h2{font-size:1.2em}
+.caseResult .description p{font-size:1em}
+.caseResult .focusnote{margin-top:.7em;padding-top:.6em;font-size:.9em}
+.caseResult code{color:#493ab0;font-size:.95em}
+@media(max-width:760px){.caseResult{grid-template-columns:1fr}#routeNodes{flex-direction:column}#routeNodes button{width:100%;max-width:none}#routeNodes .ic{transform:rotate(90deg)}}
 </style>
 </head>
 <body>
@@ -256,13 +282,14 @@ dialog hr{border:0;border-top:1px solid var(--line);margin:18px 0 11px}
 <svg id="connections" aria-hidden="true"></svg><div id="metrics" hidden></div>
 </div>
 </div>
-<div class="callout sheet"><nav id="timeline" aria-label="Akış adımları"><span id="count"></span></nav>
+<div class="callout sheet"><nav id="timeline" class="stepbar" aria-label="Akış adımları"><span id="count"></span></nav>
 <div aria-live="polite" aria-atomic="true"><h2 id="stepTitle"></h2><p id="stepBody"></p></div></div>
 <footer><button class="btn" id="home"><i data-i="grid"></i>Araçlar</button>
 <div class="controls"><button class="iconbtn" id="play" title="Oynat" aria-label="Oynat"><i data-i="play"></i></button><button class="btn secondary" id="previous"><i data-i="left"></i>Geri</button><button class="btn primary" id="next"></button></div></footer>
 </section>
 <section class="slide" id="lesson" hidden>
 <div class="heading"><h1 id="lessonTitle"></h1><a id="reference" target="_blank" rel="noopener noreferrer">Resmî belge ↗</a></div>
+<nav id="fieldTimeline" class="stepbar" aria-label="Konu adımları" hidden><span></span></nav>
 <div id="workspace"></div>
 <footer><button class="btn" id="lessonHome"><i data-i="grid"></i>Araçlar</button><div class="controls"><span class="progress" id="fieldCount"></span><button class="btn secondary" id="backField"><i data-i="left"></i>Geri</button><button id="more" class="btn primary"></button></div></footer>
 </section>
@@ -401,7 +428,7 @@ const toolSteps=[
     ['agent','session',['event','save'],'Son yanıt kaydedilir','Runner son yanıtı kaydeder. Tek bir sorunun ardından oturumda dört Event var.'],
     ['runner','final',['output','show'],'Aynı soru, bu kez bir veri kaynağı var','<b>“Demo hesap bakiyen 1.250,75 TL.”</b> Bu turda iki model çağrısı ve bir araç çağrısı yapıldı.']
 ];
-const titles=['Agent geliştirme araçları','Agent nasıl çalışır?','Agent bakiyeyi nasıl öğrenir?','Agent nasıl yapılandırılır?','Runner neyi yönetir?','Session neyi saklar?','Event laboratuvarı'];
+const titles=['Agent geliştirme araçları','Agent nasıl çalışır?','Agent bakiyeyi nasıl öğrenir?','Agent nasıl yapılandırılır?','Runner neyi yönetir?','Session neyi saklar?','Event laboratuvarı','Bakiye sorgusu nasıl sonuçlanır?'];
 let steps=simpleSteps,screenNo=1,step=0,timer=0;
 for(const [id,[name,x,y,c,info,source]] of Object.entries(nodes)){
     const el=document.createElement('button');
@@ -411,13 +438,25 @@ for(const [id,[name,x,y,c,info,source]] of Object.entries(nodes)){
     el.onclick=()=>popup(name,'<p>'+info+'</p>'+links([source]));
     $('map').append(el);
 }
-function timeline(){
-$('timeline').querySelectorAll('.tick').forEach(el=>el.remove());
-steps.forEach((s,i)=>{
-    const btn=document.createElement('button');btn.className='tick';
-    btn.title=(i+1)+'. '+s[3];btn.setAttribute('aria-label',btn.title);btn.onclick=()=>jump(i);
-    $('timeline').append(btn);
-});
+function buildSteps(nav,labels,onSelect){
+    nav.querySelectorAll('.tick').forEach(el=>el.remove());
+    labels.forEach((label,i)=>{
+        const btn=document.createElement('button');
+        btn.className='tick';
+        btn.title=(i+1)+'. '+label;
+        btn.setAttribute('aria-label',btn.title);
+        btn.onclick=()=>onSelect(i);
+        nav.append(btn);
+    });
+}
+function highlightStep(nav,index){
+    const ticks=nav.querySelectorAll('.tick');
+    nav.querySelector('span').textContent='Adım '+(index+1)+' / '+ticks.length;
+    ticks.forEach((el,i)=>{
+        el.classList.toggle('done',i<index);
+        el.classList.toggle('now',i===index);
+        el.setAttribute('aria-current',i===index?'step':'false');
+    });
 }
 // Tüm oklar düğüm kenarları üzerinden hesaplanır.
 function draw(){
@@ -469,11 +508,7 @@ function render(){
         const metrics=[['LLM',Number(step>=3)+Number(step>=9)],['Tool',Number(step>=6)],['Event',[1,5,8,11].filter(n=>step>=n).length]];
         $('metrics').innerHTML=metrics.map(([label,n])=>'<div>'+label+'<b>'+n+'</b></div>').join('');
     }
-    $('count').textContent='Adım '+(step+1)+' / '+steps.length;
-    document.querySelectorAll('.tick').forEach((el,i)=>{
-        el.classList.toggle('done',i<step);el.classList.toggle('now',i===step);
-        el.setAttribute('aria-current',i===step?'step':'false');
-    });
+    highlightStep($('timeline'),step);
     $('stepTitle').textContent=title;$('stepBody').innerHTML=body;
     $('next').innerHTML=step===steps.length-1?(screenNo<titles.length?(screenNo===2?'Tool ekle':'Agent')+icon('right'):'Başa sar'+icon('reset')):'İleri'+icon('right');
     $('previous').disabled=false;
@@ -510,7 +545,8 @@ function go(n,end=false){
             $(id).style.left=(useTool?({17:12.5,50:37.5,83:62.5}[entry[1]]??87.5):entry[1])+'%';
         }
         steps=useTool?toolSteps:simpleSteps;
-        timeline();jump(end?steps.length-1:0);
+        buildSteps($('timeline'),steps.map(s=>s[3]),jump);
+        jump(end?steps.length-1:0);
     }
     window.scrollTo(0,0);
 }
@@ -526,7 +562,7 @@ function popup(title,content){
 $('index').onclick=$('counter').onclick=()=>{
     popup('Atölye dizini','<div class="jumps">'+titles.map((t,i)=>'<button class="'+(screenNo===i+1?'current':'')+'" data-page="'+(i+1)+'"><span>0'+(i+1)+'</span>'+t+'</button>').join('')+'</div>'+
     '<hr><p>← → &nbsp; İlerle &nbsp; · &nbsp; PgUp / PgDn &nbsp; Sayfa &nbsp; · &nbsp; R &nbsp; Başa sar &nbsp; · &nbsp; F &nbsp; Tam ekran</p>'+
-    '<h3>Sonraki konular</h3><p>Callback, Plugin, fallback, Memory, Multi-Agent, escalation ve insan onayı (HITL). Ardından tracing, evaluation ve Cloud Run.</p>'+
+    '<h3>Sonraki konular</h3><p>Memory, Multi-Agent, escalation ve insan onayı (HITL). Ardından tracing, evaluation ve Cloud Run.</p>'+
     '<h3>Resmî Google ADK kaynakları</h3>'+links(['runtime','session','model','event','tool','all']));
     document.querySelectorAll('[data-page]').forEach(el=>el.onclick=()=>{$('dialog').close();go(+el.dataset.page)});
 };
@@ -633,10 +669,10 @@ const topics = [
     ],
     [
       "callbacks",
-      "Ek örnek",
+      "Step 04",
       "before_tool_callback=check_access",
       "Araç çalışmadan önce neyi kontrol ederiz?",
-      "Bu callback ile araç çağrısından önce bir kontrol uygulayabiliriz. Plugin, benzer kontrolleri uygulama genelinde paylaşmaya yarar.",
+      "check_access, bakiye sorgusundan önce çalışır. None dönerse araç çalışır. Sözlük dönerse ADK onu araç sonucu olarak kullanır.",
       "Servis tarafındaki yetki kontrolü her durumda korunur."
     ]
   ],
@@ -644,18 +680,18 @@ const topics = [
     [
       "app_name",
       "Uygulama",
-      "app_name=\"bank_assistant\"",
+      "APP_NAME = app.name",
       "Oturum hangi uygulamaya ait?",
       "Runner ve oturum servisi aynı uygulama adını kullanır. Oturumu ararken kullanıcı kimliği ve oturum kimliği de gerekir.",
       "Agent adının örnekte aynı olması, iki alanın görevlerini eşitlemez."
     ],
     [
-      "agent",
+      "app",
       "Başlangıç",
-      "agent=root_agent",
+      "Runner(app=app, session_service=sessions)",
       "İstek ilk kime gider?",
-      "Bu projede Runner, bank_assistant adlı kök agent’ı çalıştırır. Agent, model ve araçlarla etkileşimi yürütür.",
-      "Runner olay akışını ve servislerle iletişimi yönetir."
+      "Step 03’te Runner’a agent=root_agent verdik. Step 04’te App, aynı agent’ı ve hata durumunu yöneten plugin’i bir araya getiriyor.",
+      "Runner, uygulamanın kök agent’ını çalıştırır."
     ],
     [
       "session_service",
@@ -774,13 +810,61 @@ const topics = [
   ]
 ];
 const record = {"id": "8865ba48-ef10-4b4a-8e25-c8e3c76bd1de", "app_name": "bank_assistant", "user_id": "demo_user", "state": {"last_answer": "Demo hesap bakiyen 1.250,75 TL."}, "events": [{"content": {"parts": [{"text": "Hesabımda ne kadar para var?"}], "role": "user"}, "id": "2d3c4e7d-339c-4891-b352-12ef79632695", "invocation_id": "e-7c97b644-8456-401b-a6e9-7318a96727c4", "author": "user", "actions": {"state_delta": {}, "artifact_delta": {}, "requested_auth_configs": {}, "requested_tool_confirmations": {}}, "node_info": {"path": ""}, "timestamp": 1798236229.0299053}, {"content": {"parts": [{"function_call": {"id": "adk-1522c95d-087e-4b84-b937-6d6c1a983588", "args": {}, "name": "get_balance"}}], "role": "model"}, "id": "d2e9c193-0fcb-4e5d-805f-4f9312815f2e", "invocation_id": "e-7c97b644-8456-401b-a6e9-7318a96727c4", "author": "bank_assistant", "actions": {"state_delta": {}, "artifact_delta": {}, "requested_auth_configs": {}, "requested_tool_confirmations": {}}, "node_info": {"path": "bank_assistant@1"}, "long_running_tool_ids": [], "timestamp": 1798236229.251721}, {"content": {"parts": [{"function_response": {"id": "adk-1522c95d-087e-4b84-b937-6d6c1a983588", "name": "get_balance", "response": {"status": "ok", "amount": "1250.75", "currency": "TRY"}}}], "role": "user"}, "id": "a09f9854-0c66-4596-9585-d739087bb9e4", "invocation_id": "e-7c97b644-8456-401b-a6e9-7318a96727c4", "author": "bank_assistant", "actions": {"state_delta": {}, "artifact_delta": {}, "requested_auth_configs": {}, "requested_tool_confirmations": {}}, "node_info": {"path": "bank_assistant@1"}, "timestamp": 1798236229.3362103}, {"content": {"parts": [{"text": "Demo hesap bakiyen 1.250,75 TL."}], "role": "model"}, "id": "48660f95-4299-4413-8dbb-3aa80163bd9c", "invocation_id": "e-7c97b644-8456-401b-a6e9-7318a96727c4", "author": "bank_assistant", "actions": {"state_delta": {"last_answer": "Demo hesap bakiyen 1.250,75 TL."}, "artifact_delta": {}, "requested_auth_configs": {}, "requested_tool_confirmations": {}}, "node_info": {"path": "bank_assistant@1"}, "timestamp": 1798236229.3584716}], "last_update_time": 1798236229.3584716, "final_flags": [true, false, false, true]};
-const panelNames=['Agent','Runner','Session','Event'];
+const panelNames=['Agent','Runner','Session','Event','Hata yönetimi'];
+const cases=[
+    ['Başarılı','ok','ok','Servis tutarı döndürdü','Callback izin verdi. Servisten gelen tutar ve para birimi modelin yanıtına kaynak oldu.','Demo hesap bakiyen 1.250,75 TL.'],
+    ['Erişim engeli','blocked','denied','Servise hiç gidilmedi','check_access bir sözlük döndürdü. ADK bu sözlüğü araç sonucu olarak kullandı.','Bu hesabın bakiyesini görüntüleme iznin yok.'],
+    ['Hesap bulunamadı','missing','not_found','Servis çalıştı, kayıt bulunamadı','Araç normal bir sonuç döndürdü. Bir istisna oluşmadığı için hata plugin’i devreye girmedi.','Sana ait bir demo hesabı bulunamadı.'],
+    ['Zaman aşımı','timeout','unavailable','Plugin alternatif bir sonuç üretti','Servis TimeoutError üretti. Plugin bu hatayı unavailable sonucuna dönüştürdü. Model, bakiye tahmin etmeden yanıt verebilir.','Şu anda bakiyene ulaşamıyorum. Lütfen daha sonra tekrar dene.']
+];
+function renderCase(i){
+    const [,scenario,status,title,reason,answer]=cases[i];
+    const blocked=scenario==='blocked', timeout=scenario==='timeout';
+    const result=i===0?record.events[2].content.parts[0].function_response.response:{status};
+    const nodes=[
+        ['Callback',blocked?'denied':'None','#c2afff','callbacks.py','before_tool_callback, bu agent’ın araç çağrısından önce çalışır. Demo kuralında engellenen kullanıcı için sonuç hemen döner.', 'if tool.name == "get_balance" and tool_context.user_id == "blocked_user":\n    return {"status": "denied"}\nreturn None']
+    ];
+    if(!blocked)nodes.push(['Servis',timeout?'TimeoutError':status,'#ffcb8e','services.py','ADK get_balance aracını çalıştırır. Araç, oturumdaki kullanıcı için read_balance fonksiyonuna gider.',timeout?'raise TimeoutError("Demo servisi zamanında yanıt vermedi.")':'return '+JSON.stringify(result)]);
+    if(timeout)nodes.push(['Plugin','unavailable','#ffadb6','plugins.py','App üzerinde kayıtlı on_tool_error_callback yalnızca get_balance zaman aşımını karşılar. Başka hatalarda None döner ve hata işleme akışı devam eder.','if tool.name == "get_balance" and isinstance(error, TimeoutError):\n    return {"status": "unavailable"}\nreturn None']);
+    nodes.push(['Araç sonucu','function_response','#7ce7d6','Event','ADK sonucu modelin bir sonraki isteğine ekler. Burada aracın dönüş değerini görüyorsun.',JSON.stringify(result,null,2)]);
+    $('caseCommand').textContent='python src/run_local.py --scenario '+scenario+' --events';
+    $('routeNodes').replaceChildren();
+    nodes.forEach(([name,value,color,file,detail,code],j)=>{
+        if(j)$('routeNodes').insertAdjacentHTML('beforeend',icon('right'));
+        const b=document.createElement('button');
+        b.style.setProperty('--accent',color);
+        b.innerHTML='<b>'+name+'</b><code>'+value+'</code>';
+        b.title=file+' · Ayrıntıyı aç';
+        b.onclick=()=>popup(file,'<p>'+detail+'</p><pre>'+escapeText(code)+'</pre>');
+        $('routeNodes').append(b);
+    });
+    $('caseInfo').innerHTML='<h2>'+title+'</h2><p>'+reason+'</p><div class="focusnote">Kodu görmek için akıştaki bir kutuya tıkla.</div>';
+    $('caseAnswer').innerHTML='<h2>Örnek asistan yanıtı</h2><p>“'+answer+'”</p><div class="focusnote"><code>status = "'+status+'"</code></div>';
+}
 let selected=0;
 function showLesson(back){
     $('lessonTitle').textContent=titles[screenNo-1];
-    $('reference').href='https://adk.dev/'+docs[['model','runtime','session','event'][screenNo-4]][1];
+    $('reference').href=screenNo===8?'https://adk.dev/plugins/':'https://adk.dev/'+docs[['model','runtime','session','event'][screenNo-4]][1];
+    if(screenNo===8){
+        $('fieldTimeline').hidden=false;
+        $('fieldCount').hidden=true;
+        buildSteps($('fieldTimeline'),cases.map(c=>c[0]),selectField);
+        $('workspace').innerHTML='<div class="eventbar sheet" id="choices"></div><div class="routeDemo"><header><strong>Hesabımda ne kadar para var?</strong><code id="caseCommand"></code></header><div id="routeNodes"></div></div><div class="caseResult" aria-live="polite"><section class="description sheet" id="caseInfo"></section><section class="description sheet" id="caseAnswer"></section></div>';
+        cases.forEach(([label,scenario],i)=>{
+            const b=document.createElement('button');
+            b.className='evtab';
+            b.innerHTML='<span>'+(i+1)+'</span><div>'+label+'<small>'+scenario+'</small></div>';
+            b.onclick=()=>selectField(i);
+            $('choices').append(b);
+        });
+        selectField(back?cases.length-1:0);
+        return;
+    }
     const lab=screenNo===7;
     const items=lab?['Kullanıcı mesajı','Araç çağrısı','Araç sonucu','Son yanıt']:topics[screenNo-4];
+    $('fieldTimeline').hidden=lab;
+    $('fieldCount').hidden=!lab;
+    if(!lab)buildSteps($('fieldTimeline'),items.map(row=>row[0]),selectField);
     $('workspace').innerHTML=lab?
         '<div class="eventbar sheet" id="choices"></div><div class="twopane lab"><div class="sample"><div><span id="eventNo"></span><button id="raw">Tam JSON ↗</button></div><pre id="eventJson"></pre></div><section class="description sheet" id="explain"></section></div>':
         '<div class="twopane"><div class="picker sheet" id="choices"></div><div class="preview"><div class="sample"><div><span id="origin"></span><span id="status"></span></div><pre id="code"></pre></div><div class="description sheet" id="explain"></div></div></div>';
@@ -801,8 +885,10 @@ function selectField(i){
     selected=i;
     const buttons=[...$('choices').children];
     buttons.forEach((b,j)=>{b.classList.toggle('selected',i===j);b.setAttribute('aria-pressed',String(i===j))});
-    $('fieldCount').textContent=(i+1)+' / '+buttons.length;
-    $('more').innerHTML=(i+1<buttons.length?'İleri':screenNo===7?'Başa dön':panelNames[screenNo-3])+icon('right');
+    if(screenNo===7)$('fieldCount').textContent=(i+1)+' / '+buttons.length;
+    else highlightStep($('fieldTimeline'),i);
+    $('more').innerHTML=(i+1<buttons.length?'İleri':screenNo===titles.length?'Başa dön':panelNames[screenNo-3])+icon('right');
+    if(screenNo===8){renderCase(i);return}
     if(screenNo===7){renderEvent(i);return}
     const [key,kind,code,title,body,note]=topics[screenNo-4][i];
     const extra=kind==='Ek örnek';
@@ -817,22 +903,34 @@ function renderEvent(i){
     const e=record.events[i],part=e.content.parts[0];
     const entries=[
         ['Bir mesaj, bir tur','Runner, kullanıcı mesajını oturuma yazar. Bu kayıtta is_final_response() true döner. Yazar user olduğu için bu bir asistan yanıtı değildir. Varsayılan run_async akışında uygulamaya verilmez.'],
-        ['Model çağrı istiyor','get_balance için modelin gönderdiği args boş. ADK, ToolContext bilgisini fonksiyon çalışırken sağlar.'],
+        ['Model hangi aracı seçti?','<code>name</code> seçilen aracı, <code>args</code> ise modelin verdiği değerleri gösterir. <b>get_balance</b> yalnızca ADK’nın sağladığı <code>tool_context</code> nesnesini alır. Bu yüzden model <code>{}</code> gönderir.'],
         ['Araç sonucu geldi','Çağrı ve sonucun kimlikleri aynı. Bu olayın yazarı bank_assistant, içerik rolü ise user. Bu, kullanıcının ikinci bir mesaj yazdığı anlamına gelmez.'],
         ['Yanıt state’e yazıldı','output_key sayesinde last_answer değişikliği bu olayla geldi. Oturumda dört kayıt var. Uygulama döngüsü üç olay aldı.']
     ];
     const id=x=>x.slice(0,10)+'…';
     let data={author:e.author,invocation_id:id(e.invocation_id),content:{role:e.content.role,parts:[part]},actions:{state_delta:e.actions.state_delta}};
     let json=JSON.stringify(data,null,2).replace(/"id": "(adk-[^"]+)"/g,(_,v)=>'"id": "'+id(v)+'"').replace(/"parts": \[\s*\{/g,'"parts": [{').replace(/\}\s*\]/g,'}]').replace(/"actions": \{\s*"state_delta": \{\}\s*\}/g,'"actions": { "state_delta": {} }');
-    $('eventNo').textContent='session.events['+i+']  ·  Seçili alanlar';
+    if(i===1){
+        const {name,args}=part.function_call;
+        json=JSON.stringify({function_call:{name,args}},null,2);
+    }
+    $('eventJson').classList.toggle('callOnly',i===1);
+    $('eventNo').textContent='session.events['+i+']  ·  '+(i===1?'function_call':'Seçili alanlar');
     $('eventJson').innerHTML=escapeText(json).replace(/"([^"]*)"(\s*:)?/g,(_,v,c)=>c?'<b>"'+v+'"</b>:':'<em>"'+v+'"</em>');
     const values=[['session.events',(i+1)+' kayıt'],['run_async()',i+' olay'],['is_final_response()',i===0?'true · kullanıcı':String(record.final_flags[i])],['session.state',i===3?'last_answer':'{}']];
     $('explain').innerHTML='<h2>'+entries[i][0]+'</h2><p>'+entries[i][1]+'</p><div class="stats">'+values.map(([a,b])=>'<div><code>'+a+'</code><b>'+b+'</b></div>').join('')+'</div><small>ADK 2.17.1 · Sabit model yanıtıyla test kaydı</small>';
+    if(i===1){
+        const compare=document.createElement('button');
+        compare.id='compareArgs';
+        compare.textContent='Araç tanımı ve args örnekleri ↗';
+        compare.onclick=openArgs;
+        $('explain').querySelector('p').after(compare);
+    }
 }
 function moveField(dir){
     const j=selected+dir;
     if(j<0)go(screenNo-1,true);
-    else if(j>=$('choices').children.length)go(screenNo===7?1:screenNo+1);
+    else if(j>=$('choices').children.length)go(screenNo===titles.length?1:screenNo+1);
     else selectField(j);
 }
 $('backField').onclick=()=>moveField(-1);

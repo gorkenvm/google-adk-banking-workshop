@@ -7,11 +7,17 @@ from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService, Session
 from google.genai import types
 
-from bank_assistant.agent import root_agent
+from bank_assistant.agent import app
 
 
-APP_NAME = "bank_assistant"
+APP_NAME = app.name
 QUESTION = "Hesabımda ne kadar para var?"
+DEMO_USERS = {
+    "ok": "demo_user",
+    "blocked": "blocked_user",
+    "missing": "missing_user",
+    "timeout": "timeout_user",
+}
 
 
 async def ask(runner: Runner, session: Session, question: str) -> str:
@@ -38,18 +44,17 @@ async def ask(runner: Runner, session: Session, question: str) -> str:
     return answer
 
 
-async def main(show_events: bool = False) -> None:
+async def main(show_events: bool = False, scenario: str = "ok") -> None:
     load_dotenv(Path(__file__).with_name(".env"))
 
     # Oturumu bir kez açıyoruz. Sonraki mesajlarda aynı oturumu kullanabiliriz.
     sessions = InMemorySessionService()
-    session = await sessions.create_session(app_name=APP_NAME, user_id="demo_user")
+    session = await sessions.create_session(
+        app_name=APP_NAME, user_id=DEMO_USERS[scenario]
+    )
 
-    async with Runner(
-        app_name=APP_NAME,
-        agent=root_agent,
-        session_service=sessions,
-    ) as runner:
+    async with Runner(app=app, session_service=sessions) as runner:
+        print("Senaryo:", scenario)
         print("Kullanıcı:", QUESTION)
         answer = await ask(runner, session, QUESTION)
         print("Asistan:", answer)
@@ -67,4 +72,6 @@ async def main(show_events: bool = False) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--events", action="store_true", help="Demo oturumunu göster")
-    asyncio.run(main(show_events=parser.parse_args().events))
+    parser.add_argument("--scenario", choices=DEMO_USERS, default="ok")
+    options = parser.parse_args()
+    asyncio.run(main(show_events=options.events, scenario=options.scenario))

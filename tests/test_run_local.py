@@ -9,7 +9,7 @@ from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
 
-from bank_assistant.agent import root_agent
+from bank_assistant.agent import app
 from run_local import APP_NAME, QUESTION, ask
 
 
@@ -20,7 +20,7 @@ class BankAssistantTests(unittest.IsolatedAsyncioTestCase):
             app_name=APP_NAME, user_id="test_user"
         )
         self.runner = await self.enterAsyncContext(
-            Runner(app_name=APP_NAME, agent=root_agent, session_service=self.sessions)
+            Runner(app=app, session_service=self.sessions)
         )
 
     async def test_greeting_and_answer_are_recorded(self):
@@ -46,7 +46,7 @@ class BankAssistantTests(unittest.IsolatedAsyncioTestCase):
         saved = await self.sessions.get_session(
             app_name=APP_NAME, user_id=self.session.user_id, session_id=self.session.id
         )
-        self.assertEqual([e.author for e in saved.events], ["user", root_agent.name])
+        self.assertEqual([e.author for e in saved.events], ["user", app.root_agent.name])
         self.assertEqual(saved.events[0].content.parts[0].text, greeting)
         self.assertTrue(saved.events[-1].is_final_response())
 

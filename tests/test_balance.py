@@ -7,7 +7,7 @@ from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
 
-from bank_assistant.agent import root_agent
+from bank_assistant.agent import app
 from bank_assistant.services import read_balance
 from run_local import APP_NAME, QUESTION, ask
 
@@ -37,9 +37,7 @@ class BalanceTests(unittest.IsolatedAsyncioTestCase):
             yield LlmResponse(content=types.Content(role="model", parts=[part]))
 
         with patch.object(Gemini, "generate_content_async", fake_model):
-            async with Runner(
-                app_name=APP_NAME, agent=root_agent, session_service=sessions
-            ) as runner:
+            async with Runner(app=app, session_service=sessions) as runner:
                 answer = await ask(runner, session, QUESTION)
 
         self.assertEqual(answer, "Demo hesap bakiyen 1.250,75 TL.")

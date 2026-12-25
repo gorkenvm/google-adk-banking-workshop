@@ -12,4 +12,6 @@ __pycache__/
 /slides/ADK-Atlas.html
 /scripts/ADK-Atolye.bundle
 /scripts/Publish-Workshop.ps1
+/scripts/Publish-Step04.ps1
+/scripts/step-04-verification.json
 /scripts/push-verification.json
