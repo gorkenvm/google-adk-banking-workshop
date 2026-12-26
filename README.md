@@ -1,6 +1,30 @@
 # DL to AI · Google ADK Atölyesi
 
+## 05 · Kart desteğinde kim karar verir?
+
+Kurulumdan sonra [sunumun](slides/ADK-Atolye.html) 11. ekranında onay ve ret yollarını karşılaştırın. 12. ekrandaki kutulardan kod ayrıntılarını açın. Proje kökünde sanal ortam etkinken şu komutu çalıştırın.
+
+```powershell
+python src/run_local.py --scenario card
+```
+
+Aynı banka asistanı hem bakiye sorgularını hem kart taleplerini karşılar. Kart senaryosu gerçek Gemini çağrıları yapar ve API kotası kullanır. Örnek müşteri verileri sentetiktir. Gerçek bir destek kaydı açılmaz. Bellek ve oturumlar süreç kapanınca silinir.
+
+| Bileşen | Nerede? | Ne yapar? |
+| --- | --- | --- |
+| Memory | [memory.py](src/bank_assistant/memory.py) | İlk oturumun dil tercihini kaydeder. Aynı kullanıcı için ararız ve sonucu yeni oturuma taşırız. |
+| Multi-Agent | [agent.py](src/bank_assistant/agent.py) | Kök agent, kart sorusunu `transfer_to_agent` ile `card_agent` adlı uzmana aktarabilir. |
+| Pydantic | [schemas.py](src/bank_assistant/schemas.py) | `TicketRequest`, `issue` alanını zorunlu kılar. Yalnızca `card_not_working` ve `atm_retained` kabul edilir. Ek alanlar reddedilir. |
+| HITL | [confirmation.py](src/bank_assistant/confirmation.py) | İnsan kararını aynı ADK onay isteğinin kimliğiyle eşleştirir. |
+| Araç | [tools.py](src/bank_assistant/tools.py) | `open_ticket`, onay sonrası sorunu ve destek dilini oturuma yazar. |
+
+İlk çalıştırmada `h` veya Enter ile reddedin. Tekrar çalıştırıp `e` ile onaylayın. `--events` ile araç isteğini ve sonucunu karşılaştırın. Örnek çağrıda `args` değeri `{"request":{"issue":"card_not_working"}}` olur. Modelin seçimi değişebilir. Bu örnek bir oturumda tek bir kayıt onayı işler.
+
+12. ekrandaki **Escalation** sekmesi ayrı bir kavramı gösterir. `LoopAgent`, `event.actions.escalate` sinyaliyle döngüyü bitirebilir. İnsan temsilciye aktarım ayrıca uygulanır.
+
 ## 04 · Callback, plugin ve fallback
+
+`tools.py` içindeki `get_balance()`, `return read_balance(tool_context.user_id)` satırıyla `services.py` içindeki fonksiyonu çağırır. Bu, doğrudan bir Python çağrısıdır. Servis normalde bakiyeyi okur. Yalnızca `timeout_user` için bilerek `TimeoutError` üretir. Bu ayrım sayesinde aynı sorguyu ADK olmadan da çalıştırıp test edebiliriz.
 
 Sanal ortamı etkinleştirdikten sonra ana klasörde aşağıdaki komutları çalıştırın. Aynı bakiye sorusu dört farklı demo kullanıcısı için gönderilir. Her çalıştırma Gemini API kotası kullanır.
 
@@ -11,9 +35,13 @@ Sanal ortamı etkinleştirdikten sonra ana klasörde aşağıdaki komutları ça
 | `python src/run_local.py --scenario missing` | `not_found` | Servis çalışır, hesap kaydı bulamaz. |
 | `python src/run_local.py --scenario timeout` | `unavailable` | Servis zaman aşımına uğrar. App üzerindeki plugin bu hatayı alternatif bir araç sonucuna dönüştürür. |
 
-Komutun sonuna `--events` ekleyin. `function_response.response.status` ile son yanıtı karşılaştırın. Plugin, diğer hataları bu sonuca dönüştürmez. Demo kimlikleri yalnızca senaryo seçimi içindir. Gerçek sistemde kimlik ve erişim yetkisi servis tarafında doğrulanmalıdır.
+Komutun sonuna `--events` ekleyin. `function_response.response.status` ile son yanıtı karşılaştırın. Zaman aşımında plugin modele alternatif bir araç sonucu verir. Kullanıcıya gösterilen cümleyi model yazar.
 
-[Sunumun](slides/ADK-Atolye.html) 8. sayfasında sonucu değiştirmek için bir senaryo seçin. Kod ayrıntısı için akıştaki kutulara tıklayın. [Callback](https://adk.dev/callbacks/types-of-callbacks/) ve [Plugin](https://adk.dev/plugins/) belgeleri.
+**Step 05’te uygulama düzeyinde hata yönetimi** · Plugin’in işlemediği bir araç hatasında Runner hata olayı üretebilir. `run_turn()` bu olayı `RuntimeError` olarak iletir. Terminalde `main()` hatayı yakalar, teknik ayrıntıları proje kökündeki `workshop.log` dosyasına kaydeder ve yeni bir model çağrısı yapmadan “Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.” mesajını gösterir. Bu durumda `--events` açık olsa bile olaylar ekrana yazılmaz. Loglar Git kapsamı dışındadır.
+
+Demo kimlikleri yalnızca senaryo seçimi içindir. Gerçek sistemde kimlik ve erişim yetkisi servis tarafında doğrulanmalıdır.
+
+[Sunumun](slides/ADK-Atolye.html) 8. ekranında bir senaryo seçip akışı izleyin. 9. ekranda araç sonucuyla model yanıtını karşılaştırın. 10. ekranda agent, model ve araç için sekiz callback türünü inceleyin. [Callback](https://adk.dev/callbacks/types-of-callbacks/) ve [Plugin](https://adk.dev/plugins/) belgeleri.
 
 ## 03 · Tek soru, dört olay
 
@@ -63,6 +91,8 @@ git -C ../adk-ders switch --detach step-03
 python ../adk-ders/src/run_local.py --events
 git -C ../adk-ders switch --detach step-04
 python ../adk-ders/src/run_local.py --scenario timeout --events
+git -C ../adk-ders switch --detach step-05
+python ../adk-ders/src/run_local.py --scenario card
 ```
 
 Her çalışma ağacı kendi `src/.env` dosyasını okur. Terminalde tanımlı API anahtarını iki klasör de kullanabilir. Kendi değişikliklerinizi saklamak için geçişten önce ayrı bir dal açın ve kaydedin.
@@ -126,7 +156,7 @@ Testler araç çağrısını, servisten dönen tutarı, dört olayın aynı tura
 | 25–40 | Sentetik hesap verisi ve bakiye aracı | Tutarı hangi bileşen getiriyor? |
 | 40–60 | Agent, Runner, Session ve Event laboratuvarı | Hangi olaylar kaydedildi? |
 | 60–75 | Callback, Plugin ve fallback | Servis yanıt vermezse ne yaparız? |
-| 75–85 | Multi-Agent, Memory, escalation ve HITL | Hangi durumda insan onayı gerekir? |
+| 75–85 | Multi-Agent, Memory, Pydantic, escalation ve HITL | Hangi durumda insan onayı gerekir? |
 | 85–95 | ADK Web ile tracing | Model ve araç kaç kez çağrıldı? |
 | 95–105 | Hazır örneklerle evaluation | Hangi senaryolar geçti? |
 | 105–120 | Eğitmen projesinde Cloud Run dağıtımı ve doğrulama | Kimlik doğrulamalı istek yanıt alıyor mu? |

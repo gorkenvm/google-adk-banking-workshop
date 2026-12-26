@@ -7,6 +7,7 @@ __pycache__/
 .adk/
 .pytest_cache/
 *.log
+/workshop.log.*
 *.db
 *.db-*
 /slides/ADK-Atlas.html
@@ -14,4 +15,6 @@ __pycache__/
 /scripts/Publish-Workshop.ps1
 /scripts/Publish-Step04.ps1
 /scripts/step-04-verification.json
+/scripts/Publish-Step05.ps1
+/scripts/step-05-verification.json
 /scripts/push-verification.json
