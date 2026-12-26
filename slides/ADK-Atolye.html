@@ -302,6 +302,56 @@ dialog hr{border:0;border-top:1px solid var(--line);margin:18px 0 11px}
 @media(max-width:1080px){.wide .turnhead{flex-wrap:wrap;gap:8px}.wide #again span{display:none}.hookMap{font-size:1.33vw}.hook{max-height:none}.core:before{left:-2.3vw}.core:after{right:-2.3vw}}
 @media(max-width:760px){#choices.five{grid-template-columns:1fr 1fr}.hookMap{font-size:clamp(10px,1.7vw,13px);padding:1em}.hookRow,.hookHead{gap:1vw;grid-template-columns:1fr .5fr 1fr 1fr}.hook{overflow-wrap:anywhere;min-width:0}.core:before,.core:after{display:none}.nohook{padding:0}#hookDetail{grid-template-columns:1fr}#hookDetail p{padding:0;border:none}#tour.wide .node strong{font-size:2vw}#paths button{padding:.48em}.wide .turnActions{flex-wrap:wrap}}
 
+
+.webPanel{display:flex;flex-direction:column;flex:1;background-color:#111c37;background-image:radial-gradient(#9eaee41e 1px,transparent 1px);background-size:18px 18px;border-radius:20px;overflow:hidden;color:#fff}
+.webTop,.webTop strong,.slowPick,.latency,#webModes{display:flex;align-items:center}
+.webTop,.latency{justify-content:space-between;gap:.9em}
+.webTop{border-bottom:1px solid #ffffff27;padding:.74em 1.4em;background:#142140}
+.webTop strong{font-size:1.13em;gap:.65em}.webTop .ic{color:#7ce7d6}.webTop strong span{color:#becee9;font-size:.82em;font-weight:500;border-left:1px solid #ffffff35;padding-left:.9em}
+.slowPick,#webModes{gap:.4em}.slowPick span{margin-right:.7em;font-size:.89em;color:#cbdbf5}
+.webTop button,#webModes button{border-radius:9px;padding:.5em .86em;background:#243355;border:1px solid #ffffff29;font-size:.88em;font-weight:550}
+.webTop button:hover,#webModes button:hover,.eventList button:hover,.spanRows button:hover{background:#2b3d60}
+.webTop button[aria-pressed=true],#webModes button[aria-pressed=true]{background:#92efde;color:#122541}
+.webCenter{display:flex;flex-direction:column;flex:1;gap:.68em;padding:1em 1.35em}
+.webSplit{display:grid;grid-template-columns:minmax(0,39fr) minmax(0,61fr);gap:1.2em}
+.eventList,.webInfo,.spanRows{display:flex;flex-direction:column;gap:.42em}
+.eventList button,.spanRows button{display:flex;align-items:center;flex:1;text-align:left;gap:1em;background:#172646;border-radius:12px;padding:.44em 1.05em;border:1px solid #ffffff12}
+.eventList button.selected,.spanRows button.selected{background:#203853;border-color:#78e7d6}
+.eventList button>span{width:1.55em;color:#91c9ff;font-size:1.14em;font-weight:600}
+.eventList button span .ic{height:1.15em}.eventList small,.spanRows small{color:#b9c9e5;font-weight:500;font-size:.83em}
+.eventList b{display:block;font-weight:560;margin-top:.09em;font-size:.99em}
+.eventList button.selected b,.eventList button.selected span{color:#91f7e6}
+.webInfo{position:relative;border-left:1px solid #ffffff30;padding-left:1.4em;min-height:0}
+#webModes{flex-wrap:wrap;margin-bottom:.25em}#webModes button{font-size:.83em}
+#webCode{white-space:pre-wrap;overflow-wrap:anywhere;font:clamp(14px,1.22vw,25px)/1.35 Consolas,monospace;margin:auto 0;padding:.18em 0;color:#d0ddf6}
+#webCode b{color:#ffce99;font-weight:500}#webCode span{color:#90e7dc}
+#webFoot{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:1.3em;padding:1em 1.4em}
+#webFoot div+div{border-left:1px solid var(--line);padding-left:1.4em}
+#webFoot h2{font-size:1.2em;line-height:1.2}#webFoot strong{color:var(--purple)}
+#webFoot p{color:#445472;line-height:1.38;font-size:.96em;margin-top:.35em}
+.latency{padding:.18em .35em;font-weight:550}.latency b{color:#8aefd9;font-size:1.02em}
+.spanRows{flex:1}.spanRows button,.axis{display:grid;grid-template-columns:30% 1fr 12%;gap:.8em}
+.spanRows button b{font:600 1em Consolas,monospace}.spanRows button:first-child b{color:#baaaff}
+.spanRows small{display:block;margin-top:.13em}.spanRows strong{text-align:right;font-variant-numeric:tabular-nums}
+.range{position:relative;height:1.55em;background:repeating-linear-gradient(to right,#ffffff16 0 1px,transparent 1px 25%),#0e1b36;border-right:1px solid #ffffff16}
+.range i{position:absolute;top:.18em;bottom:.18em;border-radius:5px;min-width:3px;background:#8fcaff;transition:left .35s,width .35s}
+.spanRows button:first-child i{background:#bfaeff}.spanRows button:nth-child(3) i{background:#8be8cb}
+.axis{padding:0 1.05em;color:#bfcee9}.axis>span,.axis div span{font-size:.82em}.axis div{display:flex;justify-content:space-between}.axis div span:first-child{transform:translateX(-40%)}.axis div span:last-child{transform:translateX(40%)}
+@media(max-height:780px){.webCenter{padding:.7em 1.1em}.webTop{padding:.5em 1.1em}#webFoot{padding:.8em 1em}#webCode{line-height:1.26;font-size:15px}.eventList button{padding:.33em .85em}}
+@media(max-width:800px){.webTop,.slowPick,.latency{flex-wrap:wrap}.webSplit,#webFoot{grid-template-columns:1fr}.webInfo,#webFoot div+div{border:0;padding:0}.spanRows button,.axis{grid-template-columns:35% 1fr 16%;font-size:12px;padding:.4em}.spanRows button b{overflow-wrap:anywhere}.axis div span:nth-child(even){display:none}}
+@media(min-width:801px){
+.eventList{gap:.34em}
+.eventList button{padding:.23em .88em;line-height:1.2}
+.webPanel .webSplit{padding:.72em 1.1em}
+.webPanel:has(.webSplit) .webTop{padding:.53em 1.2em}
+.webPanel:has(.webSplit) + #webFoot{padding:.83em 1.2em}
+.webPanel:has(.spanRows) .webCenter{gap:.41em;padding:.6em 1.12em}
+.webPanel:has(.spanRows) .webTop{padding:.45em 1.2em}
+.webPanel:has(.spanRows) + #webFoot{padding:.75em 1.2em}
+.spanRows{gap:.36em}
+.spanRows button{padding:.23em 1em;line-height:1.15}
+#webCode{font-size:clamp(14px,min(1.23vw,2.08vh),24px);line-height:1.25}
+}
 </style>
 </head>
 <body>
@@ -595,7 +645,7 @@ function renderHook(i){
  $('hookDetail').innerHTML='<div><b>'+key+'</b><span>'+when+'</span></div><p>'+example+'</p>';
 }
 
-const titles=['Agent geliştirme araçları','Agent nasıl çalışır?','Agent bakiyeyi nasıl öğrenir?','Agent nasıl yapılandırılır?','Runner neyi yönetir?','Session neyi saklar?','Event laboratuvarı','Callback akışı nasıl değiştirir?','Bakiye sorgusu nasıl sonuçlanır?','Hangi callback ne zaman çalışır?','Kart desteği nasıl çalışır?','Kart desteğinde kim karar verir?'];
+const titles=['Agent geliştirme araçları','Agent nasıl çalışır?','Agent bakiyeyi nasıl öğrenir?','Agent nasıl yapılandırılır?','Runner neyi yönetir?','Session neyi saklar?','Event laboratuvarı','Callback akışı nasıl değiştirir?','Bakiye sorgusu nasıl sonuçlanır?','Hangi callback ne zaman çalışır?','Kart desteği nasıl çalışır?','Kart desteğinde kim karar verir?','ADK Web’de bakiye nerede görünüyor?','Yanıt neden gecikti?'];
 let steps=simpleSteps,screenNo=1,step=0,timer=0;
 for(const [id,[name,x,y,c,info,source]] of Object.entries(nodes)){
     const el=document.createElement('button');
@@ -757,7 +807,7 @@ function popup(title,content){
 $('index').onclick=$('counter').onclick=()=>{
     popup('Atölye dizini','<div class="jumps">'+titles.map((t,i)=>'<button class="'+(screenNo===i+1?'current':'')+'" data-page="'+(i+1)+'"><span>'+String(i+1).padStart(2,'0')+'</span>'+t+'</button>').join('')+'</div>'+
     '<hr><p>← → &nbsp; İlerle &nbsp; · &nbsp; PgUp / PgDn &nbsp; Sayfa &nbsp; · &nbsp; R &nbsp; Başa sar &nbsp; · &nbsp; F &nbsp; Tam ekran</p>'+
-    '<h3>Sonraki konular</h3><p>Tracing, evaluation ve Cloud Run.</p>'+
+    '<h3>Sonraki konular</h3><p>Evaluation ve Cloud Run.</p>'+
     '<h3>Resmî Google ADK kaynakları</h3>'+links(['runtime','session','model','event','tool','all']));
     document.querySelectorAll('[data-page]').forEach(el=>el.onclick=()=>{$('dialog').close();go(+el.dataset.page)});
 };
@@ -1005,7 +1055,7 @@ const topics = [
   ]
 ];
 const record = {"id": "8865ba48-ef10-4b4a-8e25-c8e3c76bd1de", "app_name": "bank_assistant", "user_id": "demo_user", "state": {"last_answer": "Demo hesap bakiyen 1.250,75 TL."}, "events": [{"content": {"parts": [{"text": "Hesabımda ne kadar para var?"}], "role": "user"}, "id": "2d3c4e7d-339c-4891-b352-12ef79632695", "invocation_id": "e-7c97b644-8456-401b-a6e9-7318a96727c4", "author": "user", "actions": {"state_delta": {}, "artifact_delta": {}, "requested_auth_configs": {}, "requested_tool_confirmations": {}}, "node_info": {"path": ""}, "timestamp": 1798236229.0299053}, {"content": {"parts": [{"function_call": {"id": "adk-1522c95d-087e-4b84-b937-6d6c1a983588", "args": {}, "name": "get_balance"}}], "role": "model"}, "id": "d2e9c193-0fcb-4e5d-805f-4f9312815f2e", "invocation_id": "e-7c97b644-8456-401b-a6e9-7318a96727c4", "author": "bank_assistant", "actions": {"state_delta": {}, "artifact_delta": {}, "requested_auth_configs": {}, "requested_tool_confirmations": {}}, "node_info": {"path": "bank_assistant@1"}, "long_running_tool_ids": [], "timestamp": 1798236229.251721}, {"content": {"parts": [{"function_response": {"id": "adk-1522c95d-087e-4b84-b937-6d6c1a983588", "name": "get_balance", "response": {"status": "ok", "amount": "1250.75", "currency": "TRY"}}}], "role": "user"}, "id": "a09f9854-0c66-4596-9585-d739087bb9e4", "invocation_id": "e-7c97b644-8456-401b-a6e9-7318a96727c4", "author": "bank_assistant", "actions": {"state_delta": {}, "artifact_delta": {}, "requested_auth_configs": {}, "requested_tool_confirmations": {}}, "node_info": {"path": "bank_assistant@1"}, "timestamp": 1798236229.3362103}, {"content": {"parts": [{"text": "Demo hesap bakiyen 1.250,75 TL."}], "role": "model"}, "id": "48660f95-4299-4413-8dbb-3aa80163bd9c", "invocation_id": "e-7c97b644-8456-401b-a6e9-7318a96727c4", "author": "bank_assistant", "actions": {"state_delta": {"last_answer": "Demo hesap bakiyen 1.250,75 TL."}, "artifact_delta": {}, "requested_auth_configs": {}, "requested_tool_confirmations": {}}, "node_info": {"path": "bank_assistant@1"}, "timestamp": 1798236229.3584716}], "last_update_time": 1798236229.3584716, "final_flags": [true, false, false, true]};
-const panelNames=['Agent','Runner','Session','Event','Callback','Sonuçlar','Callback haritası','Kart akışı','Kart desteği'];
+const panelNames=['Agent','Runner','Session','Event','Callback','Sonuçlar','Callback haritası','Kart akışı','Kart desteği','ADK Web','Traces'];
 const cases=[
     ['Başarılı','ok','ok','Servisi kim çağırıyor?','ADK, get_balance aracını çalıştırır. Aracın içindeki return read_balance(tool_context.user_id) satırı servisi çağırır.','Demo hesap bakiyen 1.250,75 TL.'],
     ['Erişim engeli','blocked','denied','Servise hiç gidilmedi','check_access bir sözlük döndürdü. ADK bu sözlüğü araç sonucu olarak kullandı.','Bu hesabın bakiyesini görüntüleme iznin yok.'],
@@ -1110,9 +1160,107 @@ function renderSupport(i,decision=null){
         panel(answer,'Bankada temsilciye yönlendirme','Canlı temsilciye aktarım için ayrı bir destek sistemi ve yönlendirme işlemi gerekir. HITL ise belirli bir adımda insan kararı almaktır.','Onay vermek, bir temsilciyle görüşme başlatmaz.');
     }
 }
+
+// Step 06 · Sunum örneği. Yerel ADK Web'den bağımsız çalışır.
+const webEvents=[
+ ['Soru','Hesabımda ne kadar para var?','İlk mesajı kim yazdı?',
+  'Kullanıcı mesajı bu turu başlatır. Events görünümünde ilk kaydı seç. Sonraki üç olay da aynı invocationId değerini taşır.',
+  'Web’de user için örnek bakiye 840 TL. Terminalde demo_user için 1.250,75 TL.',
+  {author:'user',content:{parts:[{text:'Hesabımda ne kadar para var?'}]}}],
+ ['Araç isteği','get_balance()','Model ne istedi?',
+  'Model bir araç çağrısı istedi. Kimliği ADK sağladığı için args boş. Bu anda modelin elinde tutar yok.',
+  'Request ile modele giden bilgiyi, Response ile modelin seçimini karşılaştır.',
+  {author:'bank_assistant',content:{parts:[{functionCall:{name:'get_balance',args:{},id:'call-1'}}]}}],
+ ['Araç sonucu','get_balance','Tutar ilk kez nerede göründü?',
+  'get_balance, örnek hesap servisinden 840,00 TL aldı. Çağrı kimliği önceki olayla aynı. Bu sonuç sıradaki model isteğine eklenecek.',
+  'Raw JSON içinde functionResponse → response → amount alanını bul.',
+  {author:'bank_assistant',content:{parts:[{functionResponse:{name:'get_balance',id:'call-1',response:{status:'ok',amount:'840.00',currency:'TRY'}}}]}}],
+ ['Son yanıt','Demo hesap bakiyen 840,00 TL.','İkinci model çağrısı neden var?',
+  'Bu kez istekte araç sonucu da var. Model tutarı Türkçe bir cümleye dönüştürüyor. Kaydedilen olayda state değişikliği de bulunur.',
+  'State Changes ile bu olaydaki değişikliği, State ile güncel değeri gör.',
+  {author:'bank_assistant',content:{parts:[{text:'Demo hesap bakiyen 840,00 TL.'}]},actions:{stateDelta:{last_answer:'Demo hesap bakiyen 840,00 TL.'}}}],
+ ['State','last_answer','Yeni oturumda ne kalır?',
+  'Agent’ın output_key ayarı son metni last_answer alanına yazdı. State, bu oturumun güncel değerlerini gösterir.',
+  'New Session aç. Yeni oturumda henüz last_answer yok. Bu sekme beşinci bir olay değil.',
+  {last_answer:'Demo hesap bakiyen 840,00 TL.'}]
+];
+const traceRows=[
+ ['bank_assistant','Agent','Bir turda neler çalıştı?','Bu örnekte agent iki model çağrısı ve bir araç çalıştırma adımı yönetiyor. Her zaman aralığına span denir.','Üst satır alt adımları kapsar. Süreleri üst üste toplama.'],
+ ['generate_content','Model 1','İlk model çağrısı','Gemini araç tanımlarını ve soruyu aldı. get_balance çağrısını istedi. Bu örnekteki karşılığı Events ekranında 2. olay.','Modelin aracı seçmesi ile Python fonksiyonunun çalışması iki ayrı işlem.'],
+ ['get_balance','Tool','Bakiye sorgusu','ADK aracı çalıştırır. read_balance bu fonksiyonun içinde çağrılır. Ayrı bir servis satırı görmeyi bekleme.','Events ekranındaki 3. olay, bu işlemin sonucunu taşır.'],
+ ['generate_content','Model 2','Son cümleyi kim yazdı?','Model araç sonucunu aldı ve yanıtı yazdı. Events ekranındaki 4. olayda bu metni görürsün.','İki generate_content satırı iki ayrı model çağrısını gösterir.']
+];
+let slowTool=false;
+function showWeb(back){
+ const tracing=screenNo===14, rows=tracing?traceRows:webEvents;
+ $('reference').href='https://adk.dev/'+(tracing?'observability/traces/':'runtime/web-interface/');
+ $('fieldTimeline').hidden=false;$('fieldCount').hidden=true;
+ buildSteps($('fieldTimeline'),rows.map(r=>r[tracing?1:0]),selectField);
+ $('workspace').innerHTML='<div class="webPanel"><div class="webTop"><strong>'+icon(tracing?'pulse':'agent')+(tracing?'Traces':'Events')+'<span>bank_assistant · '+(tracing?'Örnek iz':'Sadeleştirilmiş örnek')+'</span></strong>'+
+ (tracing?'<div class="slowPick"><span>Örnek süreler</span><button id="baseSpeed">Normal</button><button id="slowSpeed">Yavaş araç</button></div>':'<button id="openWeb">ADK Web’i başlatma ↗</button>')+
+ '</div><div class="webCenter" id="webCenter"><div id="choices" class="'+(tracing?'spanRows':'eventList')+'"></div></div></div>'+
+ '<div id="webFoot" class="sheet" aria-live="polite"></div>';
+ if(tracing){
+   slowTool=false;
+   $('webCenter').insertAdjacentHTML('afterbegin','<div class="latency"><span>Hesabımda ne kadar para var?</span><b id="latency"></b></div>');
+   $('webCenter').insertAdjacentHTML('beforeend','<div class="axis"><span>Geçen süre</span><div id="axisLabels"></div><span></span></div>');
+   $('baseSpeed').onclick=()=>{slowTool=false;renderWeb(selected)};
+   $('slowSpeed').onclick=()=>{slowTool=true;renderWeb(selected)};
+ }else{
+   $('webCenter').classList.add('webSplit');
+   $('webCenter').insertAdjacentHTML('beforeend','<div class="webInfo"><div id="webModes"></div><pre id="webCode"></pre></div>');
+   $('openWeb').onclick=()=>popup('ADK Web’i başlatma','<p>Proje kökünde sanal ortamı etkinleştir ve şu komutu çalıştır.</p><pre>adk web --no_use_local_storage src</pre><p>Terminal açık kalsın. Aşağıdaki bağlantıdan bank_assistant uygulamasını seç. İlk soruyu yeni oturumda sor.</p><a href="http://127.0.0.1:8000" target="_blank" rel="noopener noreferrer">Yerel ADK Web’i aç ↗</a><hr><p>Bu sunum örnek veriyle çalışır. Canlı arayüzde Gemini çağrıları yapılır. Sunucuyu durdurmak için Ctrl+C kullan.</p>');
+ }
+ rows.forEach((r,j)=>{
+   const b=document.createElement('button');
+   if(!tracing)b.innerHTML='<span>'+(j===4?icon('session'):'#'+(j+1))+'</span><div><small>'+r[0]+'</small><b>'+r[1]+'</b></div>';
+   b.onclick=()=>selectField(j);$('choices').append(b);
+ });
+ selectField(back?rows.length-1:0);
+}
+function showPayload(i,mode){
+ const value=webEvents[i][5],raw=i===4?value:{invocationId:'tur-1',...value};
+ let data=raw;
+ if(mode==='Request')data=i===1?{system_instruction:'…',tools:['get_balance','transfer_to_agent'],question:webEvents[0][1]}:{question:webEvents[0][1],functionResponse:webEvents[2][5].content.parts[0].functionResponse};
+ if(mode==='Response')data=i===1?{type:'tool_call',name:'get_balance',arguments:{}}:{type:'text',text:webEvents[3][1]};
+ if(mode==='State Changes')data=value.actions.stateDelta;
+ for(const b of $('webModes').children)b.setAttribute('aria-pressed',String(b.textContent===mode));
+ const formatted=JSON.stringify(data,null,2)
+   .replace(/"content": \{\s*"parts": \[\s*\{/g,'"content": { "parts": [{')
+   .replace(/\}\s*\]\s*\}/g,'}] }')
+   .replace(/"response": \{\s*"status": "ok",\s*"amount": "840.00",\s*"currency": "TRY"\s*\}/g,'"response": { "status": "ok",\n          "amount": "840.00", "currency": "TRY" }')
+   .replace(/"tools": \[\s*"get_balance",\s*"transfer_to_agent"\s*\]/g,'"tools": ["get_balance", "transfer_to_agent"]')
+   .replace(/("parts": \[\{\n)([\s\S]*?)(\n      \}\] \})/g,(_,head,inside)=>head+inside.replace(/^    /gm,'')+'\n  }] }');
+ $('webCode').innerHTML=escapeText(formatted).replace(/"([^"]*)"/g,(m,key,offset,str)=>str[offset+m.length]===':'?'<span>'+m+'</span>':'<b>'+m+'</b>');
+}
+function renderWeb(i){
+ const tracing=screenNo===14;
+ let [,,title,body,note]=(tracing?traceRows:webEvents)[i];
+ if(tracing){
+   const toolMs=slowTool?1240:40,total=1960+toolMs;
+   const timings=[[0,total],[60,700],[800,toolMs],[860+toolMs,1000]];
+   $('baseSpeed').setAttribute('aria-pressed',String(!slowTool));
+   $('slowSpeed').setAttribute('aria-pressed',String(slowTool));
+   $('latency').textContent='Total latency  ·  '+total+' ms';
+   $('axisLabels').innerHTML=[0,1,2,3,4].map(n=>'<span>'+total*n/4+' ms</span>').join('');
+   [...$('choices').children].forEach((b,j)=>{
+     const [start,ms]=timings[j];
+     b.innerHTML='<span><b>'+traceRows[j][0]+'</b><small>'+traceRows[j][1]+'</small></span><span class="range"><i style="left:'+start/total*100+'%;width:'+ms/total*100+'%"></i></span><strong>'+ms+' ms</strong>';
+   });
+   if(slowTool)note='Araç 1.200 ms daha uzun sürdü. Model süreleri sabit kaldı. Toplam süre 2.000 ms’den 3.200 ms’ye çıktı.';
+ }else{
+   const modes=i===4?['State']:i===1?['Request','Response','Raw JSON']:i===3?['Request','Response','Raw JSON','State Changes']:['Raw JSON'];
+   $('webModes').replaceChildren();
+   modes.forEach(mode=>{const b=document.createElement('button');b.textContent=mode;b.onclick=()=>showPayload(i,mode);$('webModes').append(b)});
+   showPayload(i,modes[0]);
+ }
+ $('webFoot').innerHTML='<div><h2>'+title+'</h2><p>'+body+'</p></div><div><strong>'+(tracing?'Süreleri karşılaştır':'ADK Web’de dene')+'</strong><p>'+note+'</p></div>';
+}
+
 let selected=0;
 function showLesson(back){
     $('lessonTitle').textContent=titles[screenNo-1];
+    if(screenNo===13||screenNo===14){showWeb(back);return}
     if(screenNo===10){showHooks(back);return}
     if(screenNo===9)$('reference').href='https://adk.dev/plugins/';
     else if(screenNo<8)$('reference').href='https://adk.dev/'+docs[['model','runtime','session','event'][screenNo-4]][1];
@@ -1162,6 +1310,7 @@ function selectField(i){
     if(screenNo===7)$('fieldCount').textContent=(i+1)+' / '+buttons.length;
     else highlightStep($('fieldTimeline'),i);
     $('more').innerHTML=(i+1<buttons.length?'İleri':screenNo===titles.length?'Başa dön':panelNames[screenNo-3])+icon('right');
+    if(screenNo===13||screenNo===14){renderWeb(i);return}
     if(screenNo===10){renderHook(i);return}
     if(screenNo===9){renderCase(i);return}
     if(screenNo===12){renderSupport(i);return}

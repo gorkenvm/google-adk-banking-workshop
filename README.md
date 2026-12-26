@@ -1,5 +1,29 @@
 # DL to AI · Google ADK Atölyesi
 
+## 06 · ADK Web ve tracing
+
+[Sunumda](slides/ADK-Atolye.html) 13. ekran olayları, 14. ekran süreleri gösterir. Bu örnekler çevrimdışı çalışır. Canlı arayüz için kurulumdan sonra proje kökünde sanal ortamı etkinleştirin. Gemini anahtarı ortamda veya `src/.env` içinde tanımlı olmalı.
+
+```powershell
+adk web --no_use_local_storage src
+```
+
+Terminali açık tutun. [Yerel arayüzde](http://127.0.0.1:8000) `bank_assistant` seçiliyken yeni bir oturumda **Hesabımda ne kadar para var?** diye sorun. ADK Web, `src/bank_assistant/agent.py` içindeki uygulamayı yükler. `run_local.py` çalışmaz. Web’deki `user` için 840,00 TL, terminaldeki `demo_user` için 1.250,75 TL tanımladık.
+
+| Nerede? | Ne arıyoruz? |
+| --- | --- |
+| Events | Kullanıcı mesajı, araç çağrısı, araç sonucu ve son yanıt. Modelin seçimine göre olay sayısı değişebilir. |
+| Info → Request ve Response | Model çağrısına karşılık gelen olayı seçin. İlk istekte araç tanımını, ilk yanıtta araç seçimini, ikinci istekte araç sonucunu bulun. |
+| Info → Raw JSON | `functionCall.id` ile `functionResponse.id` eşleşir. `invocationId` aynı tura ait olayları gruplar. |
+| State | `last_answer` son yanıtı tutar. New Session ile açılan yeni konuşmada bu alan henüz yoktur. |
+| Traces | Bir turun izini açın. İki `generate_content` çağrısı arasında `get_balance` arayın. Bir satırdaki zaman aralığına span denir. Üst satırlar alt satırları kapsayabilir. Toplam gecikmeyi Total latency alanından okuyun. |
+
+Önce mevcut turun izini inceleyin, sonra **New Session** açın. Karşılaştırma için yalnızca “Merhaba” yazın. Bakiye aracının çağrılması gerekmiyor. Sunumda iz süreleri öğretim amaçlı örnek değerlerdir.
+
+Sunucuyu **Ctrl+C** ile durdurun. Seçtiğimiz ayarda oturumlar bellekte tutulur. Yeniden başlatınca önceki oturumlar kaybolur. ADK Web'i yalnızca yerel geliştirme ve hata ayıklama için kullanın. İstekler ve araç sonuçları görünebildiğinden yalnızca örnek veriler girin.
+
+[ADK Web](https://adk.dev/runtime/web-interface/) · [Traces](https://adk.dev/observability/traces/)
+
 ## 05 · Kart desteğinde kim karar verir?
 
 Kurulumdan sonra [sunumun](slides/ADK-Atolye.html) 11. ekranında onay ve ret yollarını karşılaştırın. 12. ekrandaki kutulardan kod ayrıntılarını açın. Proje kökünde sanal ortam etkinken şu komutu çalıştırın.
@@ -93,6 +117,8 @@ git -C ../adk-ders switch --detach step-04
 python ../adk-ders/src/run_local.py --scenario timeout --events
 git -C ../adk-ders switch --detach step-05
 python ../adk-ders/src/run_local.py --scenario card
+git -C ../adk-ders switch --detach step-06
+adk web --no_use_local_storage ../adk-ders/src
 ```
 
 Her çalışma ağacı kendi `src/.env` dosyasını okur. Terminalde tanımlı API anahtarını iki klasör de kullanabilir. Kendi değişikliklerinizi saklamak için geçişten önce ayrı bir dal açın ve kaydedin.
@@ -170,7 +196,7 @@ Testler araç çağrısını, servisten dönen tutarı, dört olayın aynı tura
 python -m pip install -r requirements-dev.txt "google-adk[eval]==2.17.1"
 ```
 
-- Sonraki adımlarda ADK Web için `adk web src` kullanın. Web arayüzü ve Cloud Run kendi çalışma ortamlarını sağlar. Yerel `run_local.py` yalnızca terminal örneğidir.
+- ADK Web, banka asistanını kendi çalışma ortamında başlatır. Yerel `run_local.py` yalnızca terminal örneğidir.
 - Ders öncesinde eğitmenin Google Cloud projesinde faturalandırmayı, gcloud oturumunu, gerekli API'leri, hizmet hesabını, izinleri ve model erişimini doğrulayın. Özel bir Cloud Run servisiyle prova yapın. Derleme uzarsa önceden dağıtılmış sürüm üzerinden testi gösterin.
 - Cloud Run için hedef klasör `src/bank_assistant`. Yalnızca bu klasördeki uygulama kodu ve çalışma zamanı bağımlılıkları dağıtım kapsamındadır. Gizli değerler için Secret Manager kullanın.
 - Bellek içi oturumlar süreç kapanınca kaybolur. Gerçek müşteri kullanımı için kalıcı oturum, kullanıcı kimliği ve hesap erişim yetkisi, hassas veri maskeleme ve izleme tasarımı gerekir.

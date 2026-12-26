@@ -17,8 +17,17 @@ class BalanceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(read_balance("unknown"), {"status": "not_found"})
 
     async def test_tool_round_trip(self):
+        await self.check_balance("demo_user", "1250.75", "Demo hesap bakiyen 1.250,75 TL.")
+
+    async def test_web_user_and_new_session(self):
+        sessions = await self.check_balance("user", "840.00", "Demo hesap bakiyen 840,00 TL.")
+        fresh = await sessions.create_session(app_name=APP_NAME, user_id="user")
+        self.assertNotIn("last_answer", fresh.state)
+        self.assertEqual(fresh.events, [])
+
+    async def check_balance(self, user_id, amount, expected_answer):
         sessions = InMemorySessionService()
-        session = await sessions.create_session(app_name=APP_NAME, user_id="demo_user")
+        session = await sessions.create_session(app_name=APP_NAME, user_id=user_id)
         calls = []
 
         async def fake_model(model, llm_request, stream=False):
@@ -31,16 +40,16 @@ class BalanceTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(result.name, "get_balance")
                 self.assertEqual(
                     result.response,
-                    {"status": "ok", "amount": "1250.75", "currency": "TRY"},
+                    {"status": "ok", "amount": amount, "currency": "TRY"},
                 )
-                part = types.Part(text="Demo hesap bakiyen 1.250,75 TL.")
+                part = types.Part(text=expected_answer)
             yield LlmResponse(content=types.Content(role="model", parts=[part]))
 
         with patch.object(Gemini, "generate_content_async", fake_model):
             async with Runner(app=app, session_service=sessions) as runner:
                 answer = await ask(runner, session, QUESTION)
 
-        self.assertEqual(answer, "Demo hesap bakiyen 1.250,75 TL.")
+        self.assertEqual(answer, expected_answer)
         saved = await sessions.get_session(
             app_name=APP_NAME, user_id=session.user_id, session_id=session.id
         )
@@ -56,3 +65,4 @@ class BalanceTests(unittest.IsolatedAsyncioTestCase):
             saved.events[1].get_function_calls()[0].id,
             saved.events[2].get_function_responses()[0].id,
         )
+        return sessions
