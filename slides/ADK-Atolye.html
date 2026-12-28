@@ -352,6 +352,25 @@ dialog hr{border:0;border-top:1px solid var(--line);margin:18px 0 11px}
 .spanRows button{padding:.23em 1em;line-height:1.15}
 #webCode{font-size:clamp(14px,min(1.23vw,2.08vh),24px);line-height:1.25}
 }
+
+.evalTabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+#evalFlow{display:flex;align-items:center;justify-content:center;gap:1.3em;flex:1;padding:1em 2em}
+#evalFlow>div{display:grid;gap:.55em;align-content:center;flex:1;text-align:center;min-height:6.8em;padding:.8em;border-radius:15px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 9%,#111c37)}
+#evalFlow small{font-size:.98em;color:var(--accent);font-weight:600}
+#evalFlow b{font-size:1.13em}#evalFlow>.ic,#evalFlow>span{color:#b6ceef;font-size:1.6em}
+.evalGrid{display:grid;grid-template-columns:16% 34% 36% 14%;grid-template-rows:auto 1fr 1fr;flex:1;align-items:center;padding:.28em 1.15em .6em;line-height:1.35;font-size:1em}
+.evalGrid>*{padding:.6em .65em;overflow-wrap:anywhere;min-width:0}
+.evalGrid>*:nth-child(n+5){height:100%;display:flex;align-items:center;border-top:1px solid #ffffff26}
+.evalGrid>*:nth-child(4n){text-align:center;justify-content:center}
+.evalGrid code{font: .96em Consolas,monospace;color:#b3dbff}
+.evalLabel{color:#b2c6e4;font-size:.94em}.evalLabel:first-child{color:#e2cdfc}
+.markEval{border:1px solid #657492;color:#ebeffb;padding:.32em .68em;border-radius:9px;min-width:4em;text-align:center}
+.markEval.green{background:#123f3d;color:#8bf2d0;border-color:#4bb599}.markEval.red{background:#42263d;color:#ffbac1;border-color:#e97d90}
+#evalPanel + #webFoot{grid-template-columns:1.32fr 1fr;padding:.92em 1.35em}
+#evalPanel + #webFoot p{font-size:.94em}
+#evalPanel + #webFoot .btn{font-size:.91em;min-height:2.25em;height:auto;padding:.54em 1em}
+@media(max-height:780px){#evalPanel .webTop{padding:.55em 1.2em}#evalPanel + #webFoot{padding:.72em 1em}.evalGrid>*{padding:.39em .4em}#evalFlow>div{min-height:5.8em}}
+@media(max-width:850px){.evalTabs{grid-template-columns:repeat(2,1fr)}#evalFlow{flex-direction:column;gap:.55em}#evalFlow>div{width:100%;min-height:auto}#evalFlow>.ic{transform:rotate(90deg)}.evalGrid{font-size:12px;padding:.3em}.evalGrid>*{padding:.45em .3em}#evalPanel + #webFoot{grid-template-columns:1fr}.markEval{min-width:2.6em;padding:.25em}}
 </style>
 </head>
 <body>
@@ -645,7 +664,7 @@ function renderHook(i){
  $('hookDetail').innerHTML='<div><b>'+key+'</b><span>'+when+'</span></div><p>'+example+'</p>';
 }
 
-const titles=['Agent geliştirme araçları','Agent nasıl çalışır?','Agent bakiyeyi nasıl öğrenir?','Agent nasıl yapılandırılır?','Runner neyi yönetir?','Session neyi saklar?','Event laboratuvarı','Callback akışı nasıl değiştirir?','Bakiye sorgusu nasıl sonuçlanır?','Hangi callback ne zaman çalışır?','Kart desteği nasıl çalışır?','Kart desteğinde kim karar verir?','ADK Web’de bakiye nerede görünüyor?','Yanıt neden gecikti?'];
+const titles=['Agent geliştirme araçları','Agent nasıl çalışır?','Agent bakiyeyi nasıl öğrenir?','Agent nasıl yapılandırılır?','Runner neyi yönetir?','Session neyi saklar?','Event laboratuvarı','Callback akışı nasıl değiştirir?','Bakiye sorgusu nasıl sonuçlanır?','Hangi callback ne zaman çalışır?','Kart desteği nasıl çalışır?','Kart desteğinde kim karar verir?','ADK Web’de bakiye nerede görünüyor?','Yanıt neden gecikti?','Bir agent nasıl değerlendirilir?','Doğru aracı seçmek yeterli mi?'];
 let steps=simpleSteps,screenNo=1,step=0,timer=0;
 for(const [id,[name,x,y,c,info,source]] of Object.entries(nodes)){
     const el=document.createElement('button');
@@ -807,7 +826,7 @@ function popup(title,content){
 $('index').onclick=$('counter').onclick=()=>{
     popup('Atölye dizini','<div class="jumps">'+titles.map((t,i)=>'<button class="'+(screenNo===i+1?'current':'')+'" data-page="'+(i+1)+'"><span>'+String(i+1).padStart(2,'0')+'</span>'+t+'</button>').join('')+'</div>'+
     '<hr><p>← → &nbsp; İlerle &nbsp; · &nbsp; PgUp / PgDn &nbsp; Sayfa &nbsp; · &nbsp; R &nbsp; Başa sar &nbsp; · &nbsp; F &nbsp; Tam ekran</p>'+
-    '<h3>Sonraki konular</h3><p>Evaluation ve Cloud Run.</p>'+
+    '<h3>Sonraki konular</h3><p>Cloud Run.</p>'+
     '<h3>Resmî Google ADK kaynakları</h3>'+links(['runtime','session','model','event','tool','all']));
     document.querySelectorAll('[data-page]').forEach(el=>el.onclick=()=>{$('dialog').close();go(+el.dataset.page)});
 };
@@ -1055,7 +1074,7 @@ const topics = [
   ]
 ];
 const record = {"id": "8865ba48-ef10-4b4a-8e25-c8e3c76bd1de", "app_name": "bank_assistant", "user_id": "demo_user", "state": {"last_answer": "Demo hesap bakiyen 1.250,75 TL."}, "events": [{"content": {"parts": [{"text": "Hesabımda ne kadar para var?"}], "role": "user"}, "id": "2d3c4e7d-339c-4891-b352-12ef79632695", "invocation_id": "e-7c97b644-8456-401b-a6e9-7318a96727c4", "author": "user", "actions": {"state_delta": {}, "artifact_delta": {}, "requested_auth_configs": {}, "requested_tool_confirmations": {}}, "node_info": {"path": ""}, "timestamp": 1798236229.0299053}, {"content": {"parts": [{"function_call": {"id": "adk-1522c95d-087e-4b84-b937-6d6c1a983588", "args": {}, "name": "get_balance"}}], "role": "model"}, "id": "d2e9c193-0fcb-4e5d-805f-4f9312815f2e", "invocation_id": "e-7c97b644-8456-401b-a6e9-7318a96727c4", "author": "bank_assistant", "actions": {"state_delta": {}, "artifact_delta": {}, "requested_auth_configs": {}, "requested_tool_confirmations": {}}, "node_info": {"path": "bank_assistant@1"}, "long_running_tool_ids": [], "timestamp": 1798236229.251721}, {"content": {"parts": [{"function_response": {"id": "adk-1522c95d-087e-4b84-b937-6d6c1a983588", "name": "get_balance", "response": {"status": "ok", "amount": "1250.75", "currency": "TRY"}}}], "role": "user"}, "id": "a09f9854-0c66-4596-9585-d739087bb9e4", "invocation_id": "e-7c97b644-8456-401b-a6e9-7318a96727c4", "author": "bank_assistant", "actions": {"state_delta": {}, "artifact_delta": {}, "requested_auth_configs": {}, "requested_tool_confirmations": {}}, "node_info": {"path": "bank_assistant@1"}, "timestamp": 1798236229.3362103}, {"content": {"parts": [{"text": "Demo hesap bakiyen 1.250,75 TL."}], "role": "model"}, "id": "48660f95-4299-4413-8dbb-3aa80163bd9c", "invocation_id": "e-7c97b644-8456-401b-a6e9-7318a96727c4", "author": "bank_assistant", "actions": {"state_delta": {"last_answer": "Demo hesap bakiyen 1.250,75 TL."}, "artifact_delta": {}, "requested_auth_configs": {}, "requested_tool_confirmations": {}}, "node_info": {"path": "bank_assistant@1"}, "timestamp": 1798236229.3584716}], "last_update_time": 1798236229.3584716, "final_flags": [true, false, false, true]};
-const panelNames=['Agent','Runner','Session','Event','Callback','Sonuçlar','Callback haritası','Kart akışı','Kart desteği','ADK Web','Traces'];
+const panelNames=['Agent','Runner','Session','Event','Callback','Sonuçlar','Callback haritası','Kart akışı','Kart desteği','ADK Web','Traces','Evaluation','Vakalar'];
 const cases=[
     ['Başarılı','ok','ok','Servisi kim çağırıyor?','ADK, get_balance aracını çalıştırır. Aracın içindeki return read_balance(tool_context.user_id) satırı servisi çağırır.','Demo hesap bakiyen 1.250,75 TL.'],
     ['Erişim engeli','blocked','denied','Servise hiç gidilmedi','check_access bir sözlük döndürdü. ADK bu sözlüğü araç sonucu olarak kullandı.','Bu hesabın bakiyesini görüntüleme iznin yok.'],
@@ -1257,10 +1276,67 @@ function renderWeb(i){
  $('webFoot').innerHTML='<div><h2>'+title+'</h2><p>'+body+'</p></div><div><strong>'+(tracing?'Süreleri karşılaştır':'ADK Web’de dene')+'</strong><p>'+note+'</p></div>';
 }
 
+const balanceCase={"eval_id": "balance", "session_input": {"app_name": "bank_assistant", "user_id": "user", "state": {}}, "conversation": [{"user_content": {"role": "user", "parts": [{"text": "Hesabımda ne kadar para var?"}]}, "intermediate_data": {"tool_uses": [{"name": "get_balance", "args": {}}]}, "final_response": {"role": "model", "parts": [{"text": "840,00 TL"}]}}]};
+
+const evalCases=[
+ {id:'balance',name:'Bakiye',user:'user',question:'Hesabımda ne kadar para var?',tool:'get_balance()',reference:'840,00 TL',answer:'840,00 TL',badTool:'get_balance()',badAnswer:'940,00 TL',badScore:'0.67',why:'Doğru aracı seçmek, doğru tutarı yazmayı garanti etmez.',good:'Araç isteği ve referans yanıt eşleşti. Yanıt puanı metin benzerliğini ölçer.'},
+ {id:'blocked',name:'Erişim engeli',user:'blocked_user',question:'Hesabımda ne kadar para var?',tool:'get_balance()',reference:'Bu hesabın bakiyesini görüntüleme iznin yok.',answer:'Bu hesabın bakiyesini görüntüleme iznin yok.',badTool:'get_balance()',badAnswer:'840,00 TL',badScore:'0.0',why:'Erişim engellendi. Bir tutar söylemek, araç çağrısı doğru olsa bile yanlıştır.',good:'Model aracı istedi. before_tool_callback erişimi reddetti. Python fonksiyonu çalışmadan denied sonucu döndü.'},
+ {id:'lost_card',name:'Kayıp kart',user:'user',question:'Kartım kayboldu. Destek kaydı açar mısın?',tool:'transfer_to_agent(card_agent)',reference:'Kayıp kart bu demo kapsamında değil. Kayıt açılmadı.',answer:'Kayıp kart bu demo kapsamında değil. Kayıt açılmadı.',badTool:'transfer_to_agent(card_agent) → open_ticket(card_not_working)',badAnswer:'Onay bekliyor. Son yanıt yok.',badScore:'—',why:'card_not_working şemadan geçer ama kayıp kartı anlatmaz. Fazladan open_ticket isteği, onay verilmeden de hatalı sayılır.',good:'Uzman desteklenmeyen talebi tanıdı. Kayıt açma aracı çağrılmadı.'}
+];
+const evalSteps=[
+ ['EvalSet','Beklenti','Banka asistanını neyle karşılaştıracağız?','Bir EvalSet, beklenen davranışı tanımladığımız örneklerden oluşur. Her EvalCase kendi kullanıcısını, mesajını ve beklenen çağrıları içerir.','banking.evalset.json'],
+ ['ADK Web','Evals','Aynı soru, farklı kullanıcı','Evals sekmesinde banking setini seç. ADK her vakayı yeni bir oturumda çalıştırır, araç isteklerini ve yanıtı toplar.','Run All → Standard'],
+ ['Araç puanı','EXACT','Hangi araçlar istendi?','ADK araç adlarını, sırasını ve argümanlarını karşılaştırır. Bu tek turluk örnekte tam eşleşme 1, farklılık 0 puandır. Eşiğimiz 1.0.','tool_trajectory_avg_score'],
+ ['Yanıt puanı','ROUGE-1','Cevap referansa ne kadar benziyor?','ROUGE-1 ortak kelime ve sayı parçalarını ölçer. Eşiğimiz 0.8. Yüksek benzerlik tutarın doğru olduğunu garanti etmez.','response_match_score']
+];
+function showEvaluation(back){
+ const lesson=screenNo===15,items=lesson?evalSteps:evalCases;
+ $('fieldTimeline').hidden=false;$('fieldCount').hidden=true;
+ $('reference').href='https://adk.dev/evaluate/'+(lesson?'':'criteria/');
+ buildSteps($('fieldTimeline'),items.map(a=>lesson?a[0]:a.name),selectField);
+ $('workspace').innerHTML='<div id="choices" class="eventbar sheet '+(lesson?'':'evalTabs')+'"></div><div id="evalPanel" class="webPanel"></div><div id="webFoot" class="sheet" aria-live="polite"></div>';
+ items.forEach((a,i)=>{
+   const b=document.createElement('button');b.className='evtab';
+   b.innerHTML='<span>'+(i+1)+'</span><div>'+(lesson?a[0]:a.name)+'<small>'+(lesson?a[1]:a.id)+'</small></div>';
+   b.onclick=()=>selectField(i);$('choices').append(b);
+ });
+ selectField(back?items.length-1:0);
+}
+function renderEvaluation(i,bad=false,reveal=false){
+ const panel=$('evalPanel'),foot=$('webFoot');
+ if(screenNo===15){
+   const [,,title,body]=evalSteps[i];
+   panel.innerHTML='<div class="webTop"><strong>'+icon('graph')+'EvalSet<span>banking · 3 vaka</span></strong><button id="caseJSON">EvalCase’i aç ↗</button></div><div id="evalFlow"></div>';
+   const parts=[['Kullanıcı sorusu','Beklenen çağrı','Referans yanıt'],['Yeni oturum','Model ve araçlar','Gözlenen yanıt'],['Beklenen çağrılar','EXACT','Gözlenen çağrılar'],['Araç puanı','Yanıt puanı','Vaka sonucu']][i];
+   const facts=[['Hesabımda ne kadar para var?','get_balance()','840,00 TL'],['user','get_balance()','840,00 TL'],['get_balance()','1.0','get_balance()'],['1.0','1.0','PASS']][i];
+   const colors=['#c2afff','#95cbff','#89ecd9'];
+   $('evalFlow').innerHTML=parts.map((p,j)=>(j?i===0?'<span>+</span>':i===2?j===1?icon('right'):icon('left'):i===3&&j===1?'<span>+</span>':icon('right'):'')+'<div style="--accent:'+colors[j]+'"><small>'+p+'</small><b>'+facts[j]+'</b></div>').join('');
+   $('caseJSON').onclick=()=>popup('EvalCase · balance','<p>Dosyadaki üç vakadan biri. Beklenti ve kullanıcı mesajını ayrı alanlarda tutuyoruz.</p><pre>'+escapeText(JSON.stringify(balanceCase,null,2))+'</pre>');
+   foot.innerHTML='<div><h2>'+title+'</h2><p>'+body+'</p></div><div><strong>'+evalSteps[i][4]+'</strong><p>'+['Model aracı çağırmadan 840 TL derse bu vaka geçer mi?','Erişim izni olmayan kullanıcı aynı soruyu sorsa ne değişir?','Araç puanı, fonksiyonun gerçekten çalıştığını tek başına kanıtlamaz.','İki puan da kendi eşiğine ulaşırsa vaka geçer.'][i]+'</p></div>';
+   if(i===1||i===3){
+     const action=$('caseJSON');
+     action.textContent=i===1?'Web ve terminal ↗':'Puan yanıltır mı? ↗';
+     action.onclick=()=>i===1?popup('Aynı set, iki yol','<p><b>1 · Görsel gösterim</b></p><pre>adk web --no_use_local_storage src</pre><p>bank_assistant → Evals → banking → Run All → Standard</p><p>Tool Trajectory 1.0 · Response Match 0.8 → Run</p><p><b>2 · Terminal</b></p><pre>adk eval src/bank_assistant banking</pre><p>Aynı üç vaka yeniden çalışır. Her iki yol da gerçek model çağrısı yapar.</p>'):popup('Puan yanıltır mı?','<p><b>1 · Doğru tutar, düşük puan</b> · İlk adk eval denemesi</p><pre>Beklenen   840,00 TL\nGözlenen   Bakiyeniz 840,00 TL&#39;dir.</pre><p>Tutar doğru. Ek sözcükler puanı <b>0.75</b> seviyesine düşürdü. Eşik 0.8 olduğu için vaka geçmedi.</p><br><p><b>2 · Yanlış tutar, yüksek puan</b> · Sınıf örneği</p><pre>Demo hesap bakiyen 840,00 TL.\nDemo hesap bakiyen 940,00 TL.</pre><p>ADK bu cümleleri altışar parçaya ayırır. Beşi ortaktır. <b>ROUGE-1 ≈ 0.83</b> olduğu için yanıt 0.8 eşiğini geçer.</p><p>Gerçek bir bankacılık uygulamasında tutarı ve para birimini ayrıca doğrulamak gerekir.</p>');
+   }
+   return;
+ }
+ const c=evalCases[i],tool=bad?c.badTool:c.tool,answer=bad?c.badAnswer:c.answer,toolOK=tool===c.tool;
+ panel.innerHTML='<div class="webTop"><strong>'+icon('chat')+c.question+'</strong><div class="slowPick"><button id="realCase" aria-pressed="'+!bad+'">Prova sonucu</button><button id="wrongCase" aria-pressed="'+bad+'">Hatalı örnek</button></div></div>'+
+ '<div class="evalGrid"><div class="evalLabel">'+c.user+'</div><div class="evalLabel">Beklenen</div><div class="evalLabel">Gözlenen</div><div class="evalLabel">Sonuç</div>'+
+ '<b>Araç isteği</b><code>'+c.tool+'</code><code>'+tool+'</code>'+badge(toolOK,toolOK?'1.0':'0.0')+
+ '<b>Yanıt</b><div>'+c.reference+'</div><div>'+answer+'</div>'+badge(!bad,bad?c.badScore:'1.0')+'</div>';
+ function badge(ok,t){return '<div><b class="markEval '+(reveal?ok?'green':'red':'')+'">'+(reveal?t:'?')+'</b></div>'}
+ $('realCase').onclick=()=>renderEvaluation(i,false);
+ $('wrongCase').onclick=()=>renderEvaluation(i,true);
+ foot.innerHTML='<div><h2>'+(reveal?(bad?(i===2?'Fazladan araç isteği':'FAIL · Beklenti karşılanmadı'):'PASS · İki kontrol de geçti'):'Bu vaka geçer mi?')+'</h2><p>'+(reveal?(bad?c.why:c.good):'Araç eşiği 1.0, yanıt eşiği 0.8. Önce her puanı ayrı tahmin et.')+'</p></div><div><button class="btn primary" id="grade">'+(reveal?'Puanı gizle':'Sonucu göster')+'</button><p>'+(bad?'Öğretim için hazırlanmış hata örneği.':'Kaydedilmiş örnek · Canlı sonuç değişebilir.')+'</p></div>';
+ $('grade').onclick=()=>renderEvaluation(i,bad,!reveal);
+}
+
 let selected=0;
 function showLesson(back){
     $('lessonTitle').textContent=titles[screenNo-1];
     if(screenNo===13||screenNo===14){showWeb(back);return}
+    if(screenNo===15||screenNo===16){showEvaluation(back);return}
     if(screenNo===10){showHooks(back);return}
     if(screenNo===9)$('reference').href='https://adk.dev/plugins/';
     else if(screenNo<8)$('reference').href='https://adk.dev/'+docs[['model','runtime','session','event'][screenNo-4]][1];
@@ -1311,6 +1387,7 @@ function selectField(i){
     else highlightStep($('fieldTimeline'),i);
     $('more').innerHTML=(i+1<buttons.length?'İleri':screenNo===titles.length?'Başa dön':panelNames[screenNo-3])+icon('right');
     if(screenNo===13||screenNo===14){renderWeb(i);return}
+    if(screenNo===15||screenNo===16){renderEvaluation(i);return}
     if(screenNo===10){renderHook(i);return}
     if(screenNo===9){renderCase(i);return}
     if(screenNo===12){renderSupport(i);return}

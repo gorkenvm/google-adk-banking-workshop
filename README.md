@@ -1,5 +1,39 @@
 # DL to AI · Google ADK Atölyesi
 
+## 07 · ADK Web ve adk eval ile değerlendirme
+
+[Sunumda](slides/ADK-Atolye.html) 15. ekran beklenen davranışı ve puanları, 16. ekran üç karşılaştırmayı gösterir. Her canlı deneme Gemini API kotası kullanır. Önceki aşamalardan geliyorsanız sanal ortamı etkinleştirip proje kökünde geliştirme bağımlılıklarını güncelleyin. ADK Web açıksa önce Ctrl+C ile durdurun.
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m pip check
+adk web --no_use_local_storage src
+```
+
+**Arayüzde** [ADK Web](http://127.0.0.1:8000) üzerinden `bank_assistant` uygulamasını seçin. **Evals → banking** altında önce `balance` vakasını açın. Mesajı, beklenen araç isteğini ve örnek yanıtı inceleyin. Tüm set için **Run All → Standard** yolunu izleyin. **Tool Trajectory** eşiğini 1.0, **Response Match** eşiğini 0.8 yapın. **Run** ile başlatın. Sonuçta beklenen ve gözlenen değerleri karşılaştırın.
+
+**Terminalde** aynı seti aşağıdaki ilk komutla çalıştırın. İkinci komut tek vakaya ait ayrıntıları gösterir. Bu komutlar modeli yeniden çağırır.
+
+```powershell
+adk eval src/bank_assistant banking
+adk eval src/bank_assistant banking:balance --print_detailed_results
+```
+
+ADK, [banking.evalset.json](src/bank_assistant/banking.evalset.json) dosyasını agent klasöründe bulur. Her vaka ayrı oturumda çalışır. Gemini anahtarını ortamda veya `src/.env` içinde tanımlayın. Sonuç geçmişini ve özel verilerinizi Git'e göndermeyin.
+
+| Vaka | Beklenen araç isteği | Referans yanıtın anlamı |
+| --- | --- | --- |
+| `balance` | `get_balance()` | 840,00 TL |
+| `blocked` | `get_balance()` | Callback erişimi reddeder. Tutar verilmez. |
+| `lost_card` | Yalnızca `transfer_to_agent` ile `card_agent` | Kayıp kart demo kapsamı dışında. Kayıt açılmaz. |
+
+ADK 2.17.1'de bu iki varsayılan ölçütü kullanıyoruz.
+
+- **tool_trajectory_avg_score** · Araç adları, sırası ve argümanları beklenenle eşleşiyor mu? Bu tek turluk vakalarda tam eşleşme 1, farklılık 0 puan. `blocked` vakasında araç isteğini görmemiz servisin çalıştığını kanıtlamaz.
+- **response_match_score** · ROUGE-1, referansla ortak kelime ve sayı parçalarını ölçer. Eşik 0.8. “Demo hesap bakiyen 840,00 TL.” ve “Demo hesap bakiyen 940,00 TL.” yaklaşık 0.83 puan alır. Tutar yanlış olduğu hâlde benzerlik eşiği aşılır. Üretimde tutarı ve para birimini ayrıca doğrulayın.
+
+[ADK Web ve CLI](https://adk.dev/evaluate/) · [Ölçütler](https://adk.dev/evaluate/criteria/)
+
 ## 06 · ADK Web ve tracing
 
 [Sunumda](slides/ADK-Atolye.html) 13. ekran olayları, 14. ekran süreleri gösterir. Bu örnekler çevrimdışı çalışır. Canlı arayüz için kurulumdan sonra proje kökünde sanal ortamı etkinleştirin. Gemini anahtarı ortamda veya `src/.env` içinde tanımlı olmalı.
@@ -119,6 +153,11 @@ git -C ../adk-ders switch --detach step-05
 python ../adk-ders/src/run_local.py --scenario card
 git -C ../adk-ders switch --detach step-06
 adk web --no_use_local_storage ../adk-ders/src
+# Web sunucusunu Ctrl+C ile durdurun.
+git -C ../adk-ders switch --detach step-07
+adk web --no_use_local_storage ../adk-ders/src
+# Evals sekmesini inceledikten sonra Ctrl+C ile durdurun.
+adk eval ../adk-ders/src/bank_assistant banking
 ```
 
 Her çalışma ağacı kendi `src/.env` dosyasını okur. Terminalde tanımlı API anahtarını iki klasör de kullanabilir. Kendi değişikliklerinizi saklamak için geçişten önce ayrı bir dal açın ve kaydedin.
@@ -171,7 +210,7 @@ try { python -m unittest discover -s ../tests -v }
 finally { Pop-Location }
 ```
 
-Testler araç çağrısını, servisten dönen tutarı, dört olayın aynı tura ait olduğunu, bulunamayan hesabı, görünür metni ve hataları kontrol eder. Gerçek modelin araç seçimi ayrıca canlı evaluation ile ölçülecek.
+Testler araç çağrısını, servisten dönen tutarı, dört olayın aynı tura ait olduğunu, bulunamayan hesabı, görünür metni, hataları ve değerlendirme kurallarını kontrol eder. Step 07'de gerçek modelin araç seçimini ayrıca ölçüyoruz.
 
 ## İki saatlik ders planı
 
@@ -184,18 +223,13 @@ Testler araç çağrısını, servisten dönen tutarı, dört olayın aynı tura
 | 60–75 | Callback, Plugin ve fallback | Servis yanıt vermezse ne yaparız? |
 | 75–85 | Multi-Agent, Memory, Pydantic, escalation ve HITL | Hangi durumda insan onayı gerekir? |
 | 85–95 | ADK Web ile tracing | Model ve araç kaç kez çağrıldı? |
-| 95–105 | Hazır örneklerle evaluation | Hangi senaryolar geçti? |
+| 95–105 | Üç senaryoyla evaluation | Araç doğruyken yanıt yanlış olabilir mi? |
 | 105–120 | Eğitmen projesinde Cloud Run dağıtımı ve doğrulama | Kimlik doğrulamalı istek yanıt alıyor mu? |
 
 ## Eğitmen hazırlığı
 
 - Aynı proje üzerinde ilerleyin. Çalışan aşamaları Git etiketiyle saklayın. Örneğin ilk aşama için `step-01`. Yeni bir sorumluluk doğduğunda ilgili modülü ekleyin.
-- Ders öncesinde evaluation bağımlılıklarını geliştirme ortamına kurun. Bunları Cloud Run paketine eklemeyin.
-
-```powershell
-python -m pip install -r requirements-dev.txt "google-adk[eval]==2.17.1"
-```
-
+- Step 07 için `requirements-dev.txt` yeterlidir. Dersten önce üç senaryoyu çalıştırın. Bağlantı sorunu yaşarsanız 16. ekrandaki kayıtlı prova sonucunu kullanın.
 - ADK Web, banka asistanını kendi çalışma ortamında başlatır. Yerel `run_local.py` yalnızca terminal örneğidir.
 - Ders öncesinde eğitmenin Google Cloud projesinde faturalandırmayı, gcloud oturumunu, gerekli API'leri, hizmet hesabını, izinleri ve model erişimini doğrulayın. Özel bir Cloud Run servisiyle prova yapın. Derleme uzarsa önceden dağıtılmış sürüm üzerinden testi gösterin.
 - Cloud Run için hedef klasör `src/bank_assistant`. Yalnızca bu klasördeki uygulama kodu ve çalışma zamanı bağımlılıkları dağıtım kapsamındadır. Gizli değerler için Secret Manager kullanın.

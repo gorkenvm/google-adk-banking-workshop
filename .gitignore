@@ -19,4 +19,8 @@ __pycache__/
 /scripts/step-05-verification.json
 /scripts/Publish-Step06.ps1
 /scripts/step-06-verification.json
+/scripts/Publish-Step07.ps1
+/scripts/step-07-verification.json
+/scripts/Publish-Step08.ps1
+/scripts/step-08-verification.json
 /scripts/push-verification.json

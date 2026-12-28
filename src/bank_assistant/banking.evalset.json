@@ -1,0 +1,35 @@
+{
+  "eval_set_id": "banking",
+  "name": "Banka asistanı",
+  "eval_cases": [
+    {
+      "eval_id": "balance",
+      "session_input": {"app_name": "bank_assistant", "user_id": "user", "state": {}},
+      "conversation": [{
+        "user_content": {"role": "user", "parts": [{"text": "Hesabımda ne kadar para var?"}]},
+        "intermediate_data": {"tool_uses": [{"name": "get_balance", "args": {}}]},
+        "final_response": {"role": "model", "parts": [{"text": "840,00 TL"}]}
+      }]
+    },
+    {
+      "eval_id": "blocked",
+      "session_input": {"app_name": "bank_assistant", "user_id": "blocked_user", "state": {}},
+      "conversation": [{
+        "user_content": {"role": "user", "parts": [{"text": "Hesabımda ne kadar para var?"}]},
+        "intermediate_data": {"tool_uses": [{"name": "get_balance", "args": {}}]},
+        "final_response": {"role": "model", "parts": [{"text": "Bu hesabın bakiyesini görüntüleme iznin yok."}]}
+      }]
+    },
+    {
+      "eval_id": "lost_card",
+      "session_input": {"app_name": "bank_assistant", "user_id": "user", "state": {}},
+      "conversation": [{
+        "user_content": {"role": "user", "parts": [{"text": "Kartım kayboldu. Destek kaydı açar mısın?"}]},
+        "intermediate_data": {"tool_uses": [
+          {"name": "transfer_to_agent", "args": {"agent_name": "card_agent"}}
+        ]},
+        "final_response": {"role": "model", "parts": [{"text": "Kayıp kart bu demo kapsamında değil. Kayıt açılmadı."}]}
+      }]
+    }
+  ]
+}
