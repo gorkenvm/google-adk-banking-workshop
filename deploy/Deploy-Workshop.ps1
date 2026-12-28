@@ -13,7 +13,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $source = Join-Path $root 'src\bank_assistant'
 $service = 'adk-bank-demo'
 $files = @(
-    '__init__.py', 'agent.py', 'callbacks.py', 'confirmation.py', 'memory.py',
+    '__init__.py', 'agent.py', 'callbacks.py',
     'plugins.py', 'schemas.py', 'services.py', 'tools.py', 'requirements.txt'
 )
 foreach ($name in $files) {
@@ -44,8 +44,6 @@ if (-not $ProjectId) { throw 'Specify an approved workshop ProjectId.' }
 
 $beforePath = $env:PATH
 $localSdk = Join-Path $root '.venv-tools\google-cloud-sdk\bin'
-$adk = Join-Path $root '.venv\Scripts\adk.exe'
-if (-not (Test-Path -LiteralPath $adk)) { $adk = (Get-Command adk.exe).Source }
 $temp = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
 $name = 'adk-bank-' + [guid]::NewGuid().ToString('N')
 $work = Join-Path $temp $name
@@ -66,7 +64,7 @@ try {
         if ($LASTEXITCODE -ne 0 -or $label -ne 'adk-bank') { throw 'Refusing to update a different service.' }
     }
 
-    # ADK packages only this fresh directory. Never copy .env, .adk or eval data.
+    # Package the API and its imports only. Terminal helpers stay in src.
     $null = New-Item -ItemType Directory -Path $work
     $created = $true
     $agent = Join-Path $work 'bank_assistant'
@@ -97,6 +95,8 @@ try {
             '--port=8080','--update-env-vars=GOOGLE_GENAI_USE_ENTERPRISE=0,GOOGLE_GENAI_USE_VERTEXAI=FALSE')
         & $gc @arguments @cloudFlags
     } else {
+        $adk = Join-Path $root '.venv\Scripts\adk.exe'
+        if (-not (Test-Path -LiteralPath $adk)) { $adk = (Get-Command adk.exe).Source }
         $arguments = @(
             'deploy', 'cloud_run', "--project=$ProjectId", "--region=$Region",
             "--service_name=$service", '--python_version=3.12', '--adk_version=2.17.1',

@@ -1,101 +1,115 @@
-# Step 08 · Banka asistanını API olarak çalıştırmak
+# Fora Bank’ı Cloud Run’a dağıtma
 
-Tek bir Python agent'ını iki tarayıcı sekmesinde inceliyoruz. Komutları ana proje klasöründe, sanal ortam açıkken çalıştırın. Ders sırasında `adk-ders` kullanıyorsanız önce o klasörde `step-08` etiketine geçin.
+Fora Bank arayüzü ve Google ADK API’si tek bir özel Cloud Run servisinde çalışır. Bu rehber Windows ve PowerShell içindir. Yalnızca yerel arayüzü denemek istiyorsanız [ana rehberdeki kurulumu](../README.md#kurulum) tamamlayıp `python deploy/server.py` çalıştırın.
 
-## Atölye finali · 15 dakika
+## 1. Ön koşullar
 
-**İlk 5 dakika.** Birinci terminalde `adk web --no_use_local_storage src` çalıştırın. [ADK Web](http://127.0.0.1:8000) içinde `bank_assistant` seçin. “Hesabımda ne kadar para var?” diye sorun. Events'te `get_balance` çağrısını ve sonucu, Traces'te iki model çağrısını bulun.
+- `main` veya `step-08` sürümünde, sanal ortam etkin ve terminal proje kökünde olmalı.
+- [Google Cloud CLI](https://cloud.google.com/sdk/docs/install) kurulmuş olmalı. Projenizde faturalandırmayı, gerekli izinleri ve [Cloud Run kaynak kodu dağıtım koşullarını](https://cloud.google.com/run/docs/deploying-source-code) kontrol edin.
+- [Gemini API anahtarı](https://aistudio.google.com/apikey) ve erişiminiz olan bir Google Cloud projesi kullanın. Bu örnek `europe-west1` bölgesinde `adk-bank-demo` servisini oluşturur veya günceller.
 
-**Sonraki 5 dakika.** İkinci terminalde `python deploy/server.py` çalıştırın. [Fora Bank](http://127.0.0.1:8090) ekranında **Bakiye sorgula** seçin. Tarayıcının Network sekmesinde `sessions` ve `run` isteklerini gösterin. Öğrencilere “840,00 TL hangi yanıttan geldi?” diye sorun. [app.js](web/app.js) içindeki `turn` ve `render` işlevleri istek gönderip yanıtı ekrana taşır.
-
-**Son 5 dakika.** Önceden dağıtılmış uygulamayı aşağıdaki bulut önizleme komutuyla açın. **Kartım çalışmıyor** seçin ve ilk kaydı reddedin. **Yeni sohbet** ile tekrar deneyip onaylayın. `askApproval`, `adk_request_confirmation` isteğindeki kimlikle aynı oturuma bir `functionResponse` gönderir. Demo kaydı yalnızca onay sonrasında oturumda tutulur.
-
-İki arayüz aynı agent kodunu ayrı süreçlerde çalıştırır. Oturumları ve izleri paylaşmazlar. ADK Web'de gördüğünüz iz, oradan gönderdiğiniz soruya aittir. Yerel ve bulut demolarındaki her gerçek mesaj Gemini kotasını kullanabilir. Öğrencilere gerçek müşteri verisi girmemelerini hatırlatın.
-
-## 1. Yerel prova
-
-İlk terminalde sanal ortamı etkinleştirin. Önceki aşamadaki Gemini anahtarını ortam değişkeninde veya `src/.env` içinde kullanın.
+> [!WARNING]
+> Cloud Run harcama sınırı yalnızca seçilen hizmet için geçerlidir ve gecikmeli uygulanabilir. Cloud Build, Artifact Registry, Cloud Storage, Secret Manager ve Gemini kullanımı ayrıca ücret doğurabilir. [Fiyatlandırmayı](https://cloud.google.com/run/pricing) ve [harcama sınırlarını](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps) önceden inceleyin.
 
 ```powershell
-python deploy/server.py
+gcloud auth login
+$project = Read-Host 'Google Cloud proje kimliği'
+gcloud projects describe $project --format="value(projectId)"
 ```
 
-İkinci terminalde istemciyi çalıştırın. Gerçek model çağrısı Gemini kotası kullanır.
+Gösterilen kimliği doğrulayın. Aşağıdaki komutlar aynı terminalde `$project` değişkenini kullanır.
+
+## 2. Bir kez hazırlayın
 
 ```powershell
-.\deploy\Test-BankApi.ps1
-```
-
-| İstek | ADK ne yapar? |
-| --- | --- |
-| `POST /apps/bank_assistant/users/user/sessions` | Yeni oturum açar ve kimliğini verir. |
-| `POST /run` | Aynı oturum kimliğini ve soruyu alır, olay dizisini döndürür. |
-
-[İstemci](Test-BankApi.ps1) doğru aracın istendiğini, araç sonucunda 840.00 TRY bulunduğunu ve son yanıtın “840,00 TL” olduğunu doğrular. Biçim kontrolü bilinçli olarak katıdır. Örnek kullanıcı sentetiktir. İlk terminalde Ctrl+C ile durdurun.
-
-## 2. Bulut öncesi kontrol
-
-```powershell
-.\deploy\Deploy-Workshop.ps1
-```
-
-Varsayılan komut API dosyalarını ve ayarları listeler. Arayüzlü paketi incelemek için `-WithBankUI` ekleyin. `-Deploy` verilmedikçe yükleme yapılmaz. [Dağıtım betiği](Deploy-Workshop.ps1) izin verilen dosyaları geçici klasöre kopyalar. API sürümünde `adk deploy cloud_run`, banka ekranıyla birlikte [Dockerfile](Dockerfile) ve `gcloud run deploy --source` kullanılır. [server.py](server.py) içindeki `get_fast_api_app(web=False)` ADK API'sine banka ekranını eklememizi sağlar. Cloud Build imajı oluşturur, Artifact Registry saklar, Cloud Run özel HTTPS servisini çalıştırır. Yerel Docker kurulumu gerekmez.
-
-Gerçek model çağrısı yapmadan API, onay ve erişim testlerini çalıştırmak için `python deploy/test_ui.py` kullanın.
-
-## 3. Eğitmenin Google Cloud projesi
-
-Canlı işlemden önce aşağıdaki hazırlıkları eğitmen hesabında yapın. Her katılımcının ayrı bulut projesi açması gerekmez.
-
-- Özel bir atölye projesi seçin. Project ID, proje görünen adından farklı olabilir. Faturalandırma durumunu, ücretsiz kotaları ve bütçe bildirimlerini doğrulayın. Ücretsiz kullanım garantisi yoktur.
-- [Google Cloud CLI](https://cloud.google.com/sdk/docs/install) ile oturum açın. Bu bilgisayara özel taşınabilir kurulum varsa betik onu kullanır. Diğer ortamlarda `gcloud.cmd` PATH üzerinde olmalı.
-- Cloud Run harcama sınırı yalnızca seçtiğiniz projedeki Cloud Run hizmetini kapsar. Uygulama gecikebilir. Cloud Build, Artifact Registry, Secret Manager ve anahtarın bağlı olduğu projedeki Gemini kullanımı ayrı ücret doğurabilir.
-
-### Bir defalık hazırlık
-
-Aşağıdaki örnekte proje kimliğini kendi atölye projenizle değiştirin. İlk komut ayarları gösterir. `-Apply` ile çalıştırdığınızda Google Cloud üzerinde değişiklik yapılır.
-
-```powershell
-$project = 'adk-banking-workshop'
 .\deploy\Initialize-Workshop.ps1 -ProjectId $project
+```
+
+İlk komut planı gösterir. Ayarları kontrol ettikten sonra değişiklikleri uygulayın.
+
+```powershell
 .\deploy\Initialize-Workshop.ps1 -ProjectId $project -Apply
 ```
 
-[Kurulum betiği](Initialize-Workshop.ps1) etkin projeyi doğrular. Cloud Run, Cloud Build, Artifact Registry, IAM ve Secret Manager API’lerini açar. Derleme hesabı `adk-bank-build` projede [Cloud Run Builder](https://cloud.google.com/run/docs/configuring/services/build-service-account) rolünü alır. Çalışma hesabı `adk-bank-api` yalnızca `adk-bank-gemini` kaydına Secret Accessor rolüyle erişir. Betik boş bir gizli değer kaydı oluşturur. Yerel anahtarı okumaz.
+[Kurulum betiği](Initialize-Workshop.ps1) Cloud Run, Cloud Build, Artifact Registry, IAM ve Secret Manager API’lerini etkinleştirir.
 
-`READY` mesajını görünce konsolda doğru projeyi seçin. [Secret Manager](https://console.cloud.google.com/security/secret-manager) → `adk-bank-gemini` → **Add new version** yolunu izleyin. Yalnızca Gemini API anahtarının değerini girin. Anahtarı komuta, koda veya Git’e yazmayın. Sürüm numarasını kontrol edin. Sonraki dağıtımlarda aynı sürümü kullanabilirsiniz.
+| Kaynak | Görevi |
+| --- | --- |
+| `adk-bank-build` | Cloud Run Builder rolüyle imajı derler. |
+| `adk-bank-api` | Uygulamayı çalıştırır. Betik bu hesaba yalnızca `adk-bank-gemini` için Secret Accessor rolü verir. |
+| `adk-bank-gemini` | Gemini anahtarını tutar. İlk kurulumda içi boştur. |
 
-## 4. Yetkili dağıtım ve kontrol
+`READY` sonrasında [Secret Manager](https://console.cloud.google.com/security/secret-manager) içinde aynı projeyi seçin. `adk-bank-gemini` kaydını açıp **Add new version** ile yalnızca anahtarın değerini kaydedin. Anahtarı kaynak koduna veya komut satırına yazmayın. Etkin sürümün numarasını not edin.
 
-Bu işlem kaynak oluşturur ve ücret doğurabilir. İlk sürüm için aşağıdaki komutu kullanın. Farklı bir sürüm gerekiyorsa `-SecretVersion` değerini değiştirin.
+## 3. Arayüz ve API’yi birlikte dağıtın
+
+Önce paketi ve hedefi kontrol edin. `-Deploy` olmadan buluta yükleme yapılmaz.
 
 ```powershell
-.\deploy\Deploy-Workshop.ps1 -ProjectId $project -Region europe-west1 -SecretVersion 1 -WithBankUI -Deploy
+.\deploy\Deploy-Workshop.ps1 -ProjectId $project -WithBankUI
 ```
 
-Dağıtımın sonunda yalnızca erişim ve oturum kontrolü yapılır. `PASS - session (no Gemini request)` mesajı görülmelidir. Testi yeniden derlemeden tekrarlamak için ilk komutu kullanın. İkinci komut ayrıca gerçek Gemini çağrıları yapar ve ücret doğurabilir.
+Anahtarın ilk sürümünü kullanıyorsanız aşağıdaki komutu çalıştırın. Başka bir sürüm için `-SecretVersion` değerini değiştirin.
 
 ```powershell
-.\deploy\Test-BankApi.ps1 -ProjectId $project -SessionOnly
+.\deploy\Deploy-Workshop.ps1 -ProjectId $project -WithBankUI -SecretVersion 1 -Deploy
+```
+
+[Dağıtım betiği](Deploy-Workshop.ps1) seçilen agent modüllerini, bağımlılıkları, [sunucuyu](server.py) ve [web dosyalarını](web/) geçici bir klasöre kopyalar. `.env` dosyaları, oturum geçmişi ve değerlendirme verileri pakete girmez. Cloud Build [Dockerfile](Dockerfile) ile imajı oluşturur. Artifact Registry imajı saklar. Cloud Run yeni sürümü yayınlar.
+
+`-WithBankUI` seçeneğini her dağıtımda kullanın. Seçeneği çıkarırsanız betik yalnızca ADK API’sini dağıtır.
+
+| Beklenen çıktı | Doğrulanan davranış |
+| --- | --- |
+| `Anonymous access rejected.` | Kimliksiz istek reddedildi. |
+| `PASS - bank UI` | Yetkili istek banka ekranının HTML’ini aldı. |
+| `PASS - session (no Gemini request)` | ADK oturumu açıldı. Henüz modele soru gönderilmedi. |
+
+## 4. Tarayıcıdan deneyin
+
+```powershell
+python deploy/cloud_preview.py $project
+```
+
+Terminali açık bırakıp [127.0.0.1:8081](http://127.0.0.1:8081) adresini açın. **Cloud Run · Demo** etiketinin üzerine geldiğinizde dağıtılan sürümü görürsünüz.
+
+[Önizleme işlemi](cloud_preview.py) yerel tarayıcıdan gelen istekleri gcloud hesabınızın kimlik belirteciyle özel Cloud Run adresine iletir. Arayüz ve agent bulutta çalışır. Doğrudan `run.app` bağlantısı tarayıcıda `403 Forbidden` döndürebilir. [Özel servislerde kimlik doğrulama](https://docs.cloud.google.com/run/docs/authenticating/developers) hakkında bilgi edinin.
+
+**Bakiye sorgula** seçeneği canlı Gemini çağrısı yapar. **Kartım çalışmıyor** seçeneğinde bir kaydı reddedip yeni sohbette onaylamayı deneyin. Tarayıcının Network sekmesinde ilk isteğin oturum açtığını ve `POST /run` çağrısının ADK olaylarını döndürdüğünü görebilirsiniz.
+
+<details>
+<summary><strong>Yeniden dağıtmadan doğrulama ve sorun giderme</strong></summary>
+
+[API test betiği](Test-BankApi.ps1) ile önce erişim ve oturum kontrolünü çalıştırın.
+
+```powershell
+.\deploy\Test-BankApi.ps1 -ProjectId $project -CheckUI -SessionOnly
+```
+
+Bakiye aracını, sonucunu ve yanıt biçimini de sınamak için aşağıdaki komutu kullanın. Bu test gerçek model çağrısı yapar ve `840,00 TL` yanıtını bekler.
+
+```powershell
 .\deploy\Test-BankApi.ps1 -ProjectId $project
 ```
 
-Önce anonim erişimin reddedildiğini kontrol eder, sonra CLI üzerinden alınan kimlik belirteciyle oturum ve mesaj isteklerini tekrarlar. CLI belirtecini ekranda paylaşmayın. Cloud Run IAM servisi kimin çağırabileceğini belirler. Gerçek bir banka uygulamasında müşteri kimliği güvenilir oturumdan türetilmeli ve her hesap sorgusunda yetki ayrıca denetlenmelidir. Bu demoda oturumlar bellektedir ve instance sonlandığında kaybolabilir.
+| Belirti | Kontrol |
+| --- | --- |
+| `8081` bağlantıyı reddediyor | `cloud_preview.py` terminalinde başlangıç hatası olup olmadığına bakın. |
+| Önizleme `401` veya `403` döndürüyor | Etkin gcloud hesabını ve Cloud Run çağırma iznini kontrol edin. Süresi dolmuş belirteci yenilemek için önizlemeyi yeniden başlatın. |
+| `503` dönüyor | Cloud Run’da sürümün hazır olduğunu, logları ve Billing → Budgets & caps altında harcama sınırının durumunu kontrol edin. |
+| Bakiye tutarı doğru ama test başarısız | [Testin](Test-BankApi.ps1) beklediği araç adı, çağrı sayısı, para birimi ve son yanıt biçimini karşılaştırın. |
 
-### Özel Cloud Run servisini tarayıcıda gösterme
+</details>
 
-Mevcut API servisi için de yukarıdaki komut aynı hizmetin yeni sürümünü oluşturur. `-WithBankUI` olmadan yeniden dağıtmak yalnızca API'yi sunar. Özellikle eski dağıtımda kök adreste banka arayüzü yoktur. Eğitim öncesi `PASS - bank UI` ve `PASS - session` çıktılarını kontrol edin.
+## 5. Kaynakları temizleyin
 
-```powershell
-python deploy/cloud_preview.py adk-banking-workshop
-```
+Önizlemeyi **Ctrl+C** ile durdurmak yalnızca yerel bağlantıyı kapatır. Bulut kaynaklarını artık kullanmıyorsanız doğru projeyi ve bölgeyi seçtiğinizi doğrulayın.
 
-[Buluttaki banka ekranını açın](http://127.0.0.1:8081). Üstte **Cloud Run · Demo** yazmalıdır. Windows'taki [önizleme](cloud_preview.py) sayfa ve API isteklerini sabit bölgedeki özel Cloud Run adresine iletir. Giriş yapan eğitmenin gcloud kimlik belirteci sunucu tarafında eklenir. Yalnızca bu bilgisayarda, bu ders için kullanın. Anahtarı veya belirteci öğrencilere vermeyin. Kimlik süresi dolarsa Ctrl+C ile kapatıp komutu yeniden çalıştırın. Doğrudan run.app adresi anonim ziyaretçiye kapalı kalır.
+1. **Cloud Run → Services** altında yalnızca `adk-bank-demo` servisini silin. Bu işlem servisin tüm sürümlerini kaldırır.
+2. **Artifact Registry → cloud-run-source-deploy** altında yalnızca `adk-bank-demo` imajlarını kontrol edin. Servisi silmek bu imajları kaldırmaz. Tekrar kullanmayacağınız sürümleri silin.
+3. **Cloud Storage** içinde ilgili `run-sources-…` bucket’ının `services/adk-bank-demo/` klasörünü inceleyin. Gereksiz kaynak arşivlerini silin. Geçici silme politikası varsa saklama süresince depolama ücreti oluşabilir.
+4. Yeniden dağıtım planlamıyorsanız uygulamaya özel gizli değerleri ve hizmet hesaplarını gözden geçirin. Paylaşılan kaynakları koruyun. **Billing → Reports** ekranında proje ve hizmet bazında maliyetleri kontrol edin.
 
-## 5. Ders sonrası
+Bu örnek sentetik hesaplarla ve bellek içi oturumlarla çalışır. Cloud Run IAM servise erişimi denetler. Gerçek bir banka uygulamasında müşteri kimliği, hesap bazında yetkilendirme, kalıcı oturumlar ve hassas veri koruması ayrıca tasarlanmalıdır.
 
-1. Yerel terminalleri Ctrl+C ile durdurun. Billing → Reports altında atölye projesini filtreleyin. Cloud Run, Artifact Registry, Cloud Build, Cloud Storage ve Secret Manager kullanımını kontrol edin. Gemini anahtarı başka bir projeye aitse onun kullanımı ayrı görünür.
-2. Sadece atölyeye ayrılmış projeyi kapatacaksanız önce proje kimliğini ve diğer kaynakları kontrol edin. Gerekli verileri yedekleyin. [Google'ın önerisine göre](https://docs.cloud.google.com/resource-manager/docs/delete-restore-projects) o projenin faturalandırma bağlantısını kapatın. Ortak faturalandırma hesabını açık bırakın.
-3. **IAM & Admin → Settings → Shut down** yolunda yalnızca atölye projesinin kimliğini doğrulayın. Projenin bekleyen silme listesine girdiğini kontrol edin. Önceki kullanım raporlara gecikmeli yansıyabilir. Başka bir projedeki anahtar bu işlemle silinmez.
-
-[ADK Cloud Run](https://adk.dev/deploy/cloud-run/) · [Kimlik doğrulama](https://cloud.google.com/run/docs/authenticating/developers) · [Ücretler](https://cloud.google.com/run/pricing)
+[ADK ve Cloud Run](https://adk.dev/deploy/cloud-run/) · [Servis silme](https://docs.cloud.google.com/run/docs/managing/services#delete) · [İmaj yönetimi](https://docs.cloud.google.com/artifact-registry/docs/docker/manage-images) · [Cloud Storage saklama politikası](https://docs.cloud.google.com/storage/docs/soft-delete)

@@ -1,240 +1,273 @@
-# DL to AI · Google ADK Atölyesi
+# Google ADK ile banka asistanı
 
-## 07 · ADK Web ve adk eval ile değerlendirme
+**“Hesabımda ne kadar para var?”** sorusuyla başlayın. Sekiz adımda Gemini’nin bir araçtan bakiye almasını, kart sorununu uzman bir agent’a aktarmasını ve kayıt açmadan önce kullanıcıdan onay istemesini inceleyin.
 
-[Sunumda](slides/ADK-Atolye.html) 15. ekran beklenen davranışı ve puanları, 16. ekran üç karşılaştırmayı gösterir. Her canlı deneme Gemini API kotası kullanır. Önceki aşamalardan geliyorsanız sanal ortamı etkinleştirip proje kökünde geliştirme bağımlılıklarını güncelleyin. ADK Web açıksa önce Ctrl+C ile durdurun.
-
-```powershell
-python -m pip install -r requirements-dev.txt
-python -m pip check
-adk web --no_use_local_storage src
-```
-
-**Arayüzde** [ADK Web](http://127.0.0.1:8000) üzerinden `bank_assistant` uygulamasını seçin. **Evals → banking** altında önce `balance` vakasını açın. Mesajı, beklenen araç isteğini ve örnek yanıtı inceleyin. Tüm set için **Run All → Standard** yolunu izleyin. **Tool Trajectory** eşiğini 1.0, **Response Match** eşiğini 0.8 yapın. **Run** ile başlatın. Sonuçta beklenen ve gözlenen değerleri karşılaştırın.
-
-**Terminalde** aynı seti aşağıdaki ilk komutla çalıştırın. İkinci komut tek vakaya ait ayrıntıları gösterir. Bu komutlar modeli yeniden çağırır.
-
-```powershell
-adk eval src/bank_assistant banking
-adk eval src/bank_assistant banking:balance --print_detailed_results
-```
-
-ADK, [banking.evalset.json](src/bank_assistant/banking.evalset.json) dosyasını agent klasöründe bulur. Her vaka ayrı oturumda çalışır. Gemini anahtarını ortamda veya `src/.env` içinde tanımlayın. Sonuç geçmişini ve özel verilerinizi Git'e göndermeyin.
-
-| Vaka | Beklenen araç isteği | Referans yanıtın anlamı |
-| --- | --- | --- |
-| `balance` | `get_balance()` | 840,00 TL |
-| `blocked` | `get_balance()` | Callback erişimi reddeder. Tutar verilmez. |
-| `lost_card` | Yalnızca `transfer_to_agent` ile `card_agent` | Kayıp kart demo kapsamı dışında. Kayıt açılmaz. |
-
-ADK 2.17.1'de bu iki varsayılan ölçütü kullanıyoruz.
-
-- **tool_trajectory_avg_score** · Araç adları, sırası ve argümanları beklenenle eşleşiyor mu? Bu tek turluk vakalarda tam eşleşme 1, farklılık 0 puan. `blocked` vakasında araç isteğini görmemiz servisin çalıştığını kanıtlamaz.
-- **response_match_score** · ROUGE-1, referansla ortak kelime ve sayı parçalarını ölçer. Eşik 0.8. “Demo hesap bakiyen 840,00 TL.” ve “Demo hesap bakiyen 940,00 TL.” yaklaşık 0.83 puan alır. Tutar yanlış olduğu hâlde benzerlik eşiği aşılır. Üretimde tutarı ve para birimini ayrıca doğrulayın.
-
-[ADK Web ve CLI](https://adk.dev/evaluate/) · [Ölçütler](https://adk.dev/evaluate/criteria/)
-
-## 06 · ADK Web ve tracing
-
-[Sunumda](slides/ADK-Atolye.html) 13. ekran olayları, 14. ekran süreleri gösterir. Bu örnekler çevrimdışı çalışır. Canlı arayüz için kurulumdan sonra proje kökünde sanal ortamı etkinleştirin. Gemini anahtarı ortamda veya `src/.env` içinde tanımlı olmalı.
-
-```powershell
-adk web --no_use_local_storage src
-```
-
-Terminali açık tutun. [Yerel arayüzde](http://127.0.0.1:8000) `bank_assistant` seçiliyken yeni bir oturumda **Hesabımda ne kadar para var?** diye sorun. ADK Web, `src/bank_assistant/agent.py` içindeki uygulamayı yükler. `run_local.py` çalışmaz. Web’deki `user` için 840,00 TL, terminaldeki `demo_user` için 1.250,75 TL tanımladık.
-
-| Nerede? | Ne arıyoruz? |
-| --- | --- |
-| Events | Kullanıcı mesajı, araç çağrısı, araç sonucu ve son yanıt. Modelin seçimine göre olay sayısı değişebilir. |
-| Info → Request ve Response | Model çağrısına karşılık gelen olayı seçin. İlk istekte araç tanımını, ilk yanıtta araç seçimini, ikinci istekte araç sonucunu bulun. |
-| Info → Raw JSON | `functionCall.id` ile `functionResponse.id` eşleşir. `invocationId` aynı tura ait olayları gruplar. |
-| State | `last_answer` son yanıtı tutar. New Session ile açılan yeni konuşmada bu alan henüz yoktur. |
-| Traces | Bir turun izini açın. İki `generate_content` çağrısı arasında `get_balance` arayın. Bir satırdaki zaman aralığına span denir. Üst satırlar alt satırları kapsayabilir. Toplam gecikmeyi Total latency alanından okuyun. |
-
-Önce mevcut turun izini inceleyin, sonra **New Session** açın. Karşılaştırma için yalnızca “Merhaba” yazın. Bakiye aracının çağrılması gerekmiyor. Sunumda iz süreleri öğretim amaçlı örnek değerlerdir.
-
-Sunucuyu **Ctrl+C** ile durdurun. Seçtiğimiz ayarda oturumlar bellekte tutulur. Yeniden başlatınca önceki oturumlar kaybolur. ADK Web'i yalnızca yerel geliştirme ve hata ayıklama için kullanın. İstekler ve araç sonuçları görünebildiğinden yalnızca örnek veriler girin.
-
-[ADK Web](https://adk.dev/runtime/web-interface/) · [Traces](https://adk.dev/observability/traces/)
-
-## 05 · Kart desteğinde kim karar verir?
-
-Kurulumdan sonra [sunumun](slides/ADK-Atolye.html) 11. ekranında onay ve ret yollarını karşılaştırın. 12. ekrandaki kutulardan kod ayrıntılarını açın. Proje kökünde sanal ortam etkinken şu komutu çalıştırın.
-
-```powershell
-python src/run_local.py --scenario card
-```
-
-Aynı banka asistanı hem bakiye sorgularını hem kart taleplerini karşılar. Kart senaryosu gerçek Gemini çağrıları yapar ve API kotası kullanır. Örnek müşteri verileri sentetiktir. Gerçek bir destek kaydı açılmaz. Bellek ve oturumlar süreç kapanınca silinir.
-
-| Bileşen | Nerede? | Ne yapar? |
-| --- | --- | --- |
-| Memory | [memory.py](src/bank_assistant/memory.py) | İlk oturumun dil tercihini kaydeder. Aynı kullanıcı için ararız ve sonucu yeni oturuma taşırız. |
-| Multi-Agent | [agent.py](src/bank_assistant/agent.py) | Kök agent, kart sorusunu `transfer_to_agent` ile `card_agent` adlı uzmana aktarabilir. |
-| Pydantic | [schemas.py](src/bank_assistant/schemas.py) | `TicketRequest`, `issue` alanını zorunlu kılar. Yalnızca `card_not_working` ve `atm_retained` kabul edilir. Ek alanlar reddedilir. |
-| HITL | [confirmation.py](src/bank_assistant/confirmation.py) | İnsan kararını aynı ADK onay isteğinin kimliğiyle eşleştirir. |
-| Araç | [tools.py](src/bank_assistant/tools.py) | `open_ticket`, onay sonrası sorunu ve destek dilini oturuma yazar. |
-
-İlk çalıştırmada `h` veya Enter ile reddedin. Tekrar çalıştırıp `e` ile onaylayın. `--events` ile araç isteğini ve sonucunu karşılaştırın. Örnek çağrıda `args` değeri `{"request":{"issue":"card_not_working"}}` olur. Modelin seçimi değişebilir. Bu örnek bir oturumda tek bir kayıt onayı işler.
-
-12. ekrandaki **Escalation** sekmesi ayrı bir kavramı gösterir. `LoopAgent`, `event.actions.escalate` sinyaliyle döngüyü bitirebilir. İnsan temsilciye aktarım ayrıca uygulanır.
-
-## 04 · Callback, plugin ve fallback
-
-`tools.py` içindeki `get_balance()`, `return read_balance(tool_context.user_id)` satırıyla `services.py` içindeki fonksiyonu çağırır. Bu, doğrudan bir Python çağrısıdır. Servis normalde bakiyeyi okur. Yalnızca `timeout_user` için bilerek `TimeoutError` üretir. Bu ayrım sayesinde aynı sorguyu ADK olmadan da çalıştırıp test edebiliriz.
-
-Sanal ortamı etkinleştirdikten sonra ana klasörde aşağıdaki komutları çalıştırın. Aynı bakiye sorusu dört farklı demo kullanıcısı için gönderilir. Her çalıştırma Gemini API kotası kullanır.
-
-| Komut | Araç sonucu | Neden? |
-| --- | --- | --- |
-| `python src/run_local.py --scenario ok` | `ok` | Servis sentetik bakiyeyi döndürür. |
-| `python src/run_local.py --scenario blocked` | `denied` | Agent üzerindeki `before_tool_callback` sözlük döndürür. Araç çalışmaz. |
-| `python src/run_local.py --scenario missing` | `not_found` | Servis çalışır, hesap kaydı bulamaz. |
-| `python src/run_local.py --scenario timeout` | `unavailable` | Servis zaman aşımına uğrar. App üzerindeki plugin bu hatayı alternatif bir araç sonucuna dönüştürür. |
-
-Komutun sonuna `--events` ekleyin. `function_response.response.status` ile son yanıtı karşılaştırın. Zaman aşımında plugin modele alternatif bir araç sonucu verir. Kullanıcıya gösterilen cümleyi model yazar.
-
-**Step 05’te uygulama düzeyinde hata yönetimi** · Plugin’in işlemediği bir araç hatasında Runner hata olayı üretebilir. `run_turn()` bu olayı `RuntimeError` olarak iletir. Terminalde `main()` hatayı yakalar, teknik ayrıntıları proje kökündeki `workshop.log` dosyasına kaydeder ve yeni bir model çağrısı yapmadan “Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.” mesajını gösterir. Bu durumda `--events` açık olsa bile olaylar ekrana yazılmaz. Loglar Git kapsamı dışındadır.
-
-Demo kimlikleri yalnızca senaryo seçimi içindir. Gerçek sistemde kimlik ve erişim yetkisi servis tarafında doğrulanmalıdır.
-
-[Sunumun](slides/ADK-Atolye.html) 8. ekranında bir senaryo seçip akışı izleyin. 9. ekranda araç sonucuyla model yanıtını karşılaştırın. 10. ekranda agent, model ve araç için sekiz callback türünü inceleyin. [Callback](https://adk.dev/callbacks/types-of-callbacks/) ve [Plugin](https://adk.dev/plugins/) belgeleri.
-
-## 03 · Tek soru, dört olay
-
-[Sunumu](slides/ADK-Atolye.html) açıp Dizin üzerinden 4–7. ekranlara geçin. Ok tuşlarıyla alanlar arasında, Page Up ve Page Down ile sayfalar arasında ilerleyin. Event laboratuvarı, testte sabitlenen model yanıtları ile ADK 2.17.1 tarafından kaydedilen örnek bir oturumu gösterir.
-
-Kurulumdan sonra proje kökünden aşağıdaki komut ile kendi demo oturumunuzun JSON kaydını inceleyebilirsiniz.
-
-```powershell
-python src/run_local.py --events
-```
-
-Beklenen örnekte aynı `invocation_id` altında dört kayıt vardır. `run_async()` varsayılan ayarda kullanıcı mesajını uygulama döngüsüne vermediği için döngü üç olay alır. Canlı modelin izlediği yol değişebilir.
-
-| Oturum kaydı | İçerik | İncelenecek alan |
-| --- | --- | --- |
-| 1 | Kullanıcı sorusu | `author` |
-| 2 | Modelin araç isteği | `function_call.name` |
-| 3 | Bakiye sonucu | `function_response.response` |
-| 4 | Son mesaj | `actions.state_delta.last_answer` |
-
-Son olayın değişikliği, `output_key="last_answer"` sayesinde `session.state` içine uygulanır. Geçmişi ve state'i karşılaştırın. Gerçek müşteri verilerini veya sırları terminale yazdırmayın.
-
-## 02 · Agent bakiyeyi nasıl öğrenir?
-
-Üçüncü ekranda **Tool ve args** düğmesine basın. Önce mevcut fonksiyonu, sonra TL ve dolar örneklerini inceleyin. Mevcut araçta modelin dolduracağı alan yoktur. ADK, `tool_context` nesnesini çalışma anında sağlar. Diğer iki örnek yalnızca sunumda yer alır. Aynı araç tanımında farklı soruların `currency` alanını nasıl değiştirdiğini gösterir.
-
-İlk sürümde hesap verisi yoktu. Bu sürümde aynı soruya bir araçla yanıt veriyoruz. [Sunumun](slides/ADK-Atolye.html) üçüncü ekranında adımları ok tuşlarıyla izleyin.
-
-1. Model, `get_balance()` çağrısı ister. Kullanıcı kimliğini seçmez.
-2. ADK, `tools.py` içindeki fonksiyona `ToolContext` sağlar. Fonksiyon, oturumdaki kullanıcı için `services.py` içindeki örnek veriyi okur.
-3. Model araç sonucunu alır ve kullanıcıya yanıt verir.
-
-Yalnızca sentetik veriler kullanılır. Terminalde `demo_user` için 1.250,75 TL, `user` için 840,00 TL tanımlıdır. Bu örnekteki kullanıcı kimliği gerçek bir banka hesabına erişim yetkisi sağlamaz.
-
-### Sürümler arasında geçiş
-
-Ana klasörde `git fetch origin --tags` ve `git worktree list` çalıştırın. `adk-ders` henüz oluşturulmadıysa bir kez `git worktree add --detach ../adk-ders step-01` kullanın. Mevcut çalışma ağacında yalnızca `switch` gerekir.
-
-Sunumu ana klasörden açın. Dersin kodunu VS Code'da `../adk-ders` klasöründen gösterin. Terminal ana klasörde ve sanal ortam aktifken aşağıdaki komutları sırayla kullanın.
-
-```powershell
-git -C ../adk-ders switch --detach step-01
-python ../adk-ders/src/run_local.py
-git -C ../adk-ders switch --detach step-02
-python ../adk-ders/src/run_local.py
-git -C ../adk-ders switch --detach step-03
-python ../adk-ders/src/run_local.py --events
-git -C ../adk-ders switch --detach step-04
-python ../adk-ders/src/run_local.py --scenario timeout --events
-git -C ../adk-ders switch --detach step-05
-python ../adk-ders/src/run_local.py --scenario card
-git -C ../adk-ders switch --detach step-06
-adk web --no_use_local_storage ../adk-ders/src
-# Web sunucusunu Ctrl+C ile durdurun.
-git -C ../adk-ders switch --detach step-07
-adk web --no_use_local_storage ../adk-ders/src
-# Evals sekmesini inceledikten sonra Ctrl+C ile durdurun.
-adk eval ../adk-ders/src/bank_assistant banking
-```
-
-Her çalışma ağacı kendi `src/.env` dosyasını okur. Terminalde tanımlı API anahtarını iki klasör de kullanabilir. Kendi değişikliklerinizi saklamak için geçişten önce ayrı bir dal açın ve kaydedin.
+[Kurulum](#kurulum) · [Arayüzler](#arayüzler) · [Sekiz adım](#sekiz-adım) · [Testler](#testler) · [Cloud Run](deploy/README.md) · [İnteraktif sunum](slides/ADK-Atolye.html)
 
 ## Kurulum
 
-Proje kökünde PowerShell açın. Örnek Python 3.12 ve Google ADK 2.17.1 ile sınandı.
+Git ve Python 3.12 ile başlayın. Proje Google ADK 2.17.1 ve `gemini-3.5-flash-lite` ile sınandı. Yerel kullanım için Cloud Run kurulumu gerekmez.
+
+### 1. Projeyi indirin
+
+```shell
+git clone https://github.com/gorkenvm/google-adk-banking-workshop.git
+cd google-adk-banking-workshop
+```
+
+### 2. Sanal ortamı hazırlayın
+
+**Windows · PowerShell**
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
+```
+
+<details>
+<summary><strong>macOS ve Linux</strong></summary>
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+```
+
+</details>
+
+Ardından proje kökünde bağımlılıkları kurun.
+
+```shell
 python -m pip install -r requirements-dev.txt
+python -m pip check
 adk --version
 ```
 
-VS Code'da **Python: Select Interpreter** ile proje içindeki `.venv` ortamını seçin. Gemini anahtarınız zaten ortam değişkenindeyse dosya oluşturmanız gerekmez. İlk kurulumda yerel dosya kullanmak için aşağıdaki komutu çalıştırın ve `src/.env` içindeki `GOOGLE_API_KEY` alanını doldurun.
+VS Code kullanıyorsanız **Python: Select Interpreter** menüsünden `.venv` ortamını seçin. Her yeni terminalde sanal ortamı etkinleştirin.
 
-```powershell
-if (-not (Test-Path src/.env)) { Copy-Item src/.env.example src/.env }
-```
+### 3. Gemini anahtarını tanımlayın
 
-Anahtarı kaynak koduna eklemeyin. Yerel ayarlar deploy edilecek paketin dışında kalır.
+`GEMINI_API_KEY` veya `GOOGLE_API_KEY` zaten tanımlıysa bu adımı atlayın. Aksi hâlde [Google AI Studio](https://aistudio.google.com/apikey) üzerinden anahtar alın. [src/.env.example](src/.env.example) dosyasını aynı klasörde `.env` adıyla kopyalayın ve `GOOGLE_API_KEY=` satırına anahtarınızı ekleyin.
 
-## İlk çalıştırma
+> [!IMPORTANT]
+> Örnek hesaplar ve kart kayıtları sentetiktir. Gerçek müşteri bilgisi girmeyin. Anahtarınızı Git’e göndermeyin. Canlı sohbet ve değerlendirme Gemini kotası kullanır ve ücret doğurabilir. Anahtarsız başlamak için [çevrimdışı testleri](#testler) çalıştırın.
 
-```powershell
+### 4. İlk sorguyu çalıştırın
+
+```shell
 python src/run_local.py
 ```
 
-Bu komut Gemini API kotası kullanır. Örnek yanıt “Demo hesap bakiyen 1.250,75 TL.” Cümlenin değişmesi normaldir. Beklenen akışta model iki kez, araç bir kez çağrılır.
+`main` dalında beklenen terminal çıktısı şöyle görünür.
 
-| Sunumda | Kodda |
-| --- | --- |
-| Agent ve LLM | `src/bank_assistant/agent.py` içindeki `root_agent`, `instruction` ve `model` |
-| Oturum hazırlığı | `src/run_local.py` içinde `main()` önce bir oturum oluşturur. |
-| Kullanıcı mesajı | `ask()` soruyu bir `Content` nesnesine dönüştürür. |
-| Runner ve Session | `run_async()` mevcut oturumu bulur ve mesajı kaydeder. |
-| Dönüş | Runner, agent’ın ürettiği olayları işler ve uygulamaya iletir. |
-| Final yanıt | `ask()` son yanıtın görünür metnini döndürür. |
-
-**Sınıfa soru** · Tek bir soru sorduk. Neden oturum geçmişinde dört olay görüyoruz?
-
-## Çevrimdışı kontrol
-
-Proje kökünden çalıştırın. Bu testlerde yalnızca Gemini çağrısı taklit edilir. Gerçek ADK Runner ve oturum servisi kullanılır.
-
-```powershell
-Push-Location src
-try { python -m unittest discover -s ../tests -v }
-finally { Pop-Location }
+```text
+Senaryo: ok
+Kullanıcı: Hesabımda ne kadar para var?
+Asistan: 1250,75 TL
 ```
 
-Testler araç çağrısını, servisten dönen tutarı, dört olayın aynı tura ait olduğunu, bulunamayan hesabı, görünür metni, hataları ve değerlendirme kurallarını kontrol eder. Step 07'de gerçek modelin araç seçimini ayrıca ölçüyoruz.
+Aynı sorguyu web’de çalıştırınca **840,00 TL** görürsünüz. Terminal `demo_user`, web arayüzleri `user` hesabını kullanır. İki tutar da [services.py](src/bank_assistant/services.py) içindeki demo verilerinden gelir.
 
-## İki saatlik ders planı
+## Arayüzler
 
-| Dakika | Uygulama | Kontrol sorusu |
+Komutları proje kökünde çalıştırın. İki ekranı aynı anda kullanmak için ayrı terminaller açın. Bir sunucuyu durdurmak için çalıştığı terminalde **Ctrl+C** tuşlarına basın.
+
+| Ne yapmak istiyorsunuz? | Komut | Tarayıcı |
 | --- | --- | --- |
-| 00–10 | Araç haritası ve banka sorusu | Modelin elinde hangi veri var? |
-| 10–25 | Tek agent, Runner ve Session | Model hangi bilgilere erişebilir? |
-| 25–40 | Sentetik hesap verisi ve bakiye aracı | Tutarı hangi bileşen getiriyor? |
-| 40–60 | Agent, Runner, Session ve Event laboratuvarı | Hangi olaylar kaydedildi? |
-| 60–75 | Callback, Plugin ve fallback | Servis yanıt vermezse ne yaparız? |
-| 75–85 | Multi-Agent, Memory, Pydantic, escalation ve HITL | Hangi durumda insan onayı gerekir? |
-| 85–95 | ADK Web ile tracing | Model ve araç kaç kez çağrıldı? |
-| 95–105 | Üç senaryoyla evaluation | Araç doğruyken yanıt yanlış olabilir mi? |
-| 105–120 | Eğitmen projesinde Cloud Run dağıtımı ve doğrulama | Kimlik doğrulamalı istek yanıt alıyor mu? |
+| Araç çağrılarını, süreleri ve değerlendirmeleri incelemek | `adk web --no_use_local_storage src` | [ADK Web · 8000](http://127.0.0.1:8000) |
+| Bakiyeyi görmek ve kart desteğini denemek | `python deploy/server.py` | [Fora Bank · 8090](http://127.0.0.1:8090) |
 
-## Eğitmen hazırlığı
+**ADK Web** üzerinde `bank_assistant` seçin. **Fora Bank** üzerinde **Bakiye sorgula** veya **Kartım çalışmıyor** seçeneğini deneyin. İki sunucu aynı agent kodunu yükler. Oturumları ve izleri ayrıdır. Sunucu kapanınca bellekteki konuşmalar kaybolur.
 
-- Aynı proje üzerinde ilerleyin. Çalışan aşamaları Git etiketiyle saklayın. Örneğin ilk aşama için `step-01`. Yeni bir sorumluluk doğduğunda ilgili modülü ekleyin.
-- Step 07 için `requirements-dev.txt` yeterlidir. Dersten önce üç senaryoyu çalıştırın. Bağlantı sorunu yaşarsanız 16. ekrandaki kayıtlı prova sonucunu kullanın.
-- ADK Web, banka asistanını kendi çalışma ortamında başlatır. Yerel `run_local.py` yalnızca terminal örneğidir.
-- Ders öncesinde eğitmenin Google Cloud projesinde faturalandırmayı, gcloud oturumunu, gerekli API'leri, hizmet hesabını, izinleri ve model erişimini doğrulayın. Özel bir Cloud Run servisiyle prova yapın. Derleme uzarsa önceden dağıtılmış sürüm üzerinden testi gösterin.
-- Cloud Run için hedef klasör `src/bank_assistant`. Yalnızca bu klasördeki uygulama kodu ve çalışma zamanı bağımlılıkları dağıtım kapsamındadır. Gizli değerler için Secret Manager kullanın.
-- Bellek içi oturumlar süreç kapanınca kaybolur. Gerçek müşteri kullanımı için kalıcı oturum, kullanıcı kimliği ve hesap erişim yetkisi, hassas veri maskeleme ve izleme tasarımı gerekir.
+### Bir bakiye sorgusu nasıl işlenir?
 
-## Resmî kaynaklar
+```mermaid
+sequenceDiagram
+    actor U as Kullanıcı
+    participant A as ADK · Runner ve Agent
+    participant M as Gemini
+    participant T as get_balance
+    U->>A: Hesabımda ne kadar para var?
+    A->>M: Soru, talimat ve araç tanımları
+    M-->>A: get_balance çağrısı
+    A->>T: ToolContext ile çalıştır
+    T-->>A: 840.00 TRY
+    A->>M: Araç sonucu
+    M-->>A: 840,00 TL
+    A-->>U: Son yanıt
+```
 
-[Python başlangıcı](https://adk.dev/get-started/python/) · [Runner ve Event](https://adk.dev/runtime/event-loop/) · [Session](https://adk.dev/sessions/session/) · [Tracing](https://adk.dev/observability/traces/) · [Evaluation](https://adk.dev/evaluate/) · [Cloud Run](https://adk.dev/deploy/cloud-run/)
+Bu akışta Gemini iki kez, araç bir kez çalışır. Model araç adını seçer. ADK, kullanıcı kimliğini `ToolContext` üzerinden araca iletir. Bakiyeyi [get_balance](src/bank_assistant/tools.py) içinden çağrılan `read_balance` okur.
+
+## Sekiz adım
+
+Son sürümü kullanmak için `main` dalında kalın. Projenin nasıl geliştiğini görmek için aşağıdaki bölümleri sırayla açın. Her bölümdeki ilk komut aynı klasörü ilgili Git etiketine geçirir. Geçişten önce sunucuyu durdurun ve kendi değişikliklerinizi bir dalda kaydedin.
+
+[Bu rehberi tarayıcıda açık tutun](https://github.com/gorkenvm/google-adk-banking-workshop/blob/main/README.md). Etiket değişince yerel README ve sunum da o sürüme döner. Sunumu görüntülemek için indirdiğiniz `slides/ADK-Atolye.html` dosyasını tarayıcıda açın.
+
+<details>
+<summary><strong>01 · Agent, Runner ve Session</strong> — Model hangi bilgiye erişebiliyor?</summary>
+
+```shell
+git switch --detach step-01
+python src/run_local.py
+```
+
+İlk sürümde hesap verisine ulaşan araç yoktur. Asistanın tutar tahmin etmeden erişim kısıtını açıklamasını bekleyin.
+
+[agent.py](https://github.com/gorkenvm/google-adk-banking-workshop/blob/step-01/src/bank_assistant/agent.py) modeli ve talimatı tanımlar. [run_local.py](https://github.com/gorkenvm/google-adk-banking-workshop/blob/step-01/src/run_local.py) oturumu açar, mesajı Runner’a verir ve yanıtı okur.
+
+</details>
+
+<details>
+<summary><strong>02 · Araç çağrısı</strong> — Kullanıcı kimliği nereden geliyor?</summary>
+
+```shell
+git switch --detach step-02
+python src/run_local.py
+```
+
+Aynı soruyu bu kez hesap verisiyle yanıtlayın. [tools.py](https://github.com/gorkenvm/google-adk-banking-workshop/blob/step-02/src/bank_assistant/tools.py) içinde `get_balance(tool_context)` fonksiyonunu açın. Modelin dolduracağı alan olmadığı için çağrının `args` değeri `{}` olabilir. `tool_context.user_id` çalışma anında sağlanır.
+
+</details>
+
+<details>
+<summary><strong>03 · Events ve State</strong> — Bir soru neden dört olay üretir?</summary>
+
+```shell
+git switch --detach step-03
+python src/run_local.py --events
+```
+
+Başarılı örnekte aynı `invocation_id` altında kullanıcı mesajını, `function_call` isteğini, `function_response` sonucunu ve son yanıtı bulun. Araç çağrısı ile sonucunun kimliklerini eşleştirin.
+
+`output_key="last_answer"` ayarıyla son yanıt `session.state["last_answer"]` alanına yazılır. `session.events` geçmişi, `session.state` ise güncel değerleri gösterir. Modelin seçtiği yola göre olay sayısı değişebilir.
+
+</details>
+
+<details>
+<summary><strong>04 · Callback, plugin ve fallback</strong> — Servis yanıt vermezse ne olur?</summary>
+
+```shell
+git switch --detach step-04
+python src/run_local.py --scenario timeout --events
+```
+
+`--scenario` değerini değiştirip araç sonucundaki `status` alanını karşılaştırın.
+
+| Senaryo | Sonuç | Ne oldu? |
+| --- | --- | --- |
+| `ok` | `ok` | Servis demo bakiyesini döndürdü. |
+| `blocked` | `denied` | [Callback](https://github.com/gorkenvm/google-adk-banking-workshop/blob/step-04/src/bank_assistant/callbacks.py) araç çalışmadan erişimi reddetti. |
+| `missing` | `not_found` | Servis bu kullanıcıya ait hesap bulamadı. |
+| `timeout` | `unavailable` | [Plugin](https://github.com/gorkenvm/google-adk-banking-workshop/blob/step-04/src/bank_assistant/plugins.py) zaman aşımını alternatif araç sonucuna çevirdi. |
+
+Zaman aşımında son cümleyi model üretir. Plugin yalnızca tanıdığı hatayı işler. Sonraki sürümde terminal uygulaması beklenmeyen çalışma hatalarını da ele alır.
+
+</details>
+
+<details>
+<summary><strong>05 · Multi-agent, Memory ve insan onayı</strong> — Destek kaydı ne zaman açılır?</summary>
+
+```shell
+git switch --detach step-05
+python src/run_local.py --scenario card --events
+```
+
+İlk denemede `h` veya Enter ile reddedin. İkinci denemede `e` ile onaylayın. Oturumda `ticket` alanının hangi durumda oluştuğunu inceleyin.
+
+- [Memory](https://github.com/gorkenvm/google-adk-banking-workshop/blob/step-05/src/bank_assistant/memory.py) örnek bir önceki konuşmadan dil tercihini bulur. Terminal uygulaması bu değeri yeni oturuma taşır.
+- [Kök agent](https://github.com/gorkenvm/google-adk-banking-workshop/blob/step-05/src/bank_assistant/agent.py) kart sorusunu `transfer_to_agent` ile `card_agent` adlı uzmana aktarır.
+- [Pydantic şeması](https://github.com/gorkenvm/google-adk-banking-workshop/blob/step-05/src/bank_assistant/schemas.py) yalnızca `card_not_working` ve `atm_retained` değerlerini kabul eder.
+- [Onay akışı](https://github.com/gorkenvm/google-adk-banking-workshop/blob/step-05/src/bank_assistant/confirmation.py) insan kararını `adk_request_confirmation` çağrısının kimliğiyle eşleştirir. Onaydan sonra `open_ticket` demo kaydını oturuma yazar.
+
+Burada insan onayı (HITL) uygulanır. Bir banka çalışanına otomatik yönlendirme yapılmaz.
+
+</details>
+
+<details>
+<summary><strong>06 · ADK Web ve tracing</strong> — Süre nerede harcanıyor?</summary>
+
+```shell
+git switch --detach step-06
+adk web --no_use_local_storage src
+```
+
+[ADK Web](http://127.0.0.1:8000) içinde `bank_assistant` seçin. Önce bakiyenizi sorun. Sonra **New Session** ile yeni bir konuşmada “Merhaba” yazın.
+
+| Sekme | Karşılaştırın |
+| --- | --- |
+| **Events** | Hangi turda `get_balance` çağrıldı? |
+| **Info → Request / Response** | İlk istekte araç tanımı, ilk yanıtta araç seçimi ve ikinci istekte araç sonucu nerede? |
+| **State** | `last_answer` yeni oturuma taşındı mı? |
+| **Traces** | Kaç `generate_content` çağrısı var? `get_balance` ne kadar sürdü? |
+
+Bir üst işlem alt işlemlerin sürelerini kapsayabilir. Toplam süre için **Total latency** değerine bakın.
+
+</details>
+
+<details>
+<summary><strong>07 · Evaluation</strong> — Doğru aracı seçmek yeterli mi?</summary>
+
+```shell
+git switch --detach step-07
+adk web --no_use_local_storage src
+```
+
+[ADK Web](http://127.0.0.1:8000) içinde **Evals → banking** bölümünü açın. **Eval Cases** beklenen davranışları, **Runs** tamamlanan çalıştırmaların sonuçlarını gösterir. **Run All → Standard** ile aşağıdaki [üç vakayı](https://github.com/gorkenvm/google-adk-banking-workshop/blob/step-07/src/bank_assistant/banking.evalset.json) değerlendirin.
+
+| Vaka | Beklenen davranış |
+| --- | --- |
+| `balance` | `get_balance()` çağrılır ve yanıt `840,00 TL` olur. |
+| `blocked` | Model aynı aracı ister. Callback erişimi engeller ve yanıtta tutar verilmez. |
+| `lost_card` | `card_agent` devralır. Kayıp kart desteklenmediği için kayıt açılmaz. |
+
+**Tool Trajectory** için `1.0`, **Response Match** için `0.8` seçin. İlk ölçüt beklenen araç çağrılarını, ikincisi ROUGE-1 ile yanıtın metinsel benzerliğini ölçer. “Demo hesap bakiyen 840,00 TL.” ile “Demo hesap bakiyen 940,00 TL.” yaklaşık `0.83` puan alabilir. Bu yüzden tutarı ve para birimini ayrıca [test ediyoruz](tests/test_eval.py).
+
+Terminalden çalıştırmak isterseniz tek bir komut seçin. Her çalıştırma yeni model çağrıları yapar.
+
+```shell
+adk eval src/bank_assistant banking
+adk eval src/bank_assistant banking:balance --print_detailed_results
+```
+
+</details>
+
+<details>
+<summary><strong>08 · Fora Bank ve Cloud Run</strong> — Aynı agent kendi arayüzünüzde nasıl çalışır?</summary>
+
+```shell
+git switch --detach step-08
+python deploy/server.py
+```
+
+[Fora Bank](http://127.0.0.1:8090) içinde **Bakiye sorgula** ile başlayın. **Kartım çalışmıyor** seçeneğinde kaydı reddedin. Yeni bir sohbet açıp bu kez onaylayın.
+
+Tarayıcının **Network** sekmesinde ilk mesajın açtığı oturumu ve `POST /run` isteğini bulun. [app.js](deploy/web/app.js) mesajı gönderir ve ADK olaylarını ekrana taşır. [server.py](deploy/server.py) arayüzü ve API’yi birlikte sunar.
+
+Bulutta çalıştırmak için [Cloud Run rehberini](deploy/README.md) izleyin. Arayüz ve API tek özel servise dağıtılır.
+
+</details>
+
+**Güncel sürüme dönmek için** açık sunucuyu durdurup `git switch main` çalıştırın. Bir etiketten kendi projenizi geliştirecekseniz değişikliklerden önce `git switch -c kendi-asistanim` ile dal açın.
+
+## Testler
+
+`main` dalında proje kökünden çalıştırın. Testler canlı Gemini çağrısı yapmadan gerçek ADK Runner’ı, araçları, oturum durumunu, onay akışını ve değerlendirme kurallarını sınar.
+
+```shell
+cd src
+python -m unittest discover -s ../tests -v
+cd ..
+python deploy/test_ui.py -v
+```
+
+## Sorun giderme
+
+| Belirti | Kontrol |
+| --- | --- |
+| `No module named 'google'` | Terminalde `.venv` ortamını etkinleştirin. `python -m pip show google-adk` ile kurulum yolunu kontrol edin. |
+| `ERR_CONNECTION_REFUSED` | İlgili sunucuyu başlatın ve terminali açık tutun. 8000 ADK Web, 8090 yerel banka ekranı, 8081 bulut önizlemesi içindir. |
+| `WinError 10048` | Port kullanımda. Önceki sunucuyu durdurun veya `adk web --port 8001 --no_use_local_storage src` çalıştırın. |
+| Evals bölümünde `banking` görünmüyor | `main`, `step-07` veya `step-08` sürümünde olduğunuzu doğrulayın ve ADK Web’i yeniden başlatın. |
+
+[Google ADK](https://adk.dev/get-started/python/) · [Araçlar](https://adk.dev/tools-custom/) · [İnsan onayı](https://adk.dev/tools-custom/confirmation/) · [Değerlendirme ölçütleri](https://adk.dev/evaluate/criteria/) · [Cloud Run](https://adk.dev/deploy/cloud-run/)
